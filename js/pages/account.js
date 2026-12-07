@@ -72,7 +72,10 @@ async function uploadAvatar(input) {
     cleanOldAvatars(path).catch(e => console.warn('[Avatar cleanup]', e));
   } catch (err) {
     console.error('[Avatar Error]', err);
-    setNotice('avatar-msg', 'The photo could not be saved. Try again in a moment.');
+    const notSetUp = /bucket not found|PGRST202|could not find the function/i.test((err && (err.message + ' ' + err.code)) || '');
+    setNotice('avatar-msg', notSetUp
+      ? 'Profile photos are not set up on the server yet. An administrator needs to run supabase/002_avatars.sql in Supabase.'
+      : 'The photo could not be saved. Try again in a moment.');
   } finally {
     toggleLoader(false);
   }
