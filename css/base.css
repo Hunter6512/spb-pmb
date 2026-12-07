@@ -170,6 +170,13 @@ textarea.input--sm { min-height: 34px; }
 }
 .input-group__btn:hover { background: var(--vespers-tint); }
 
+/* password strength */
+.strength { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 2px; }
+.strength i { height: 4px; border-radius: 2px; background: var(--line); transition: background-color .2s; }
+.strength[data-level="1"] i:nth-child(-n+1) { background: var(--st-rejected); }
+.strength[data-level="2"] i:nth-child(-n+2) { background: var(--lamp); }
+.strength[data-level="3"] i { background: var(--st-approved); }
+
 .check { display: inline-flex; align-items: flex-start; gap: 10px; font-size: var(--t-sm); color: var(--ink-2); cursor: pointer; }
 .check input { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--vespers); flex: none; }
 

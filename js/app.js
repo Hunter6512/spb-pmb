@@ -66,6 +66,25 @@ function toggleLoader(show) {
   if (el) el.classList.toggle('hidden', !show);
 }
 
+/** ปุ่ม Show / Hide ในช่องรหัสผ่าน */
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  if (btn) btn.textContent = show ? 'Hide' : 'Show';
+}
+
+/** แถบความแข็งแรงของรหัสผ่าน (#strength-fill, #strength-text) */
+function checkStrength(pwd) {
+  let level = 0;
+  if (pwd.length >= 6)  level = 1;
+  if (pwd.length >= 10) level = 2;
+  if (pwd.length >= 6 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) level = 3;
+  const labels = ['At least 6 characters.', 'Weak. A longer password is harder to guess.', 'Good.', 'Strong.'];
+  document.getElementById('strength-fill').dataset.level = pwd ? level : 0;
+  document.getElementById('strength-text').textContent = pwd ? labels[level] : labels[0];
+}
+
 /** อ่าน profile ของผู้ที่ล็อกอินอยู่ (null = ยังไม่ล็อกอิน) */
 async function getCurrentProfile() {
   const { data: { session } } = await sb.auth.getSession();

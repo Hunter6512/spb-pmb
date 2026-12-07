@@ -14,7 +14,8 @@
 .topbar__nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
 .topbar__nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--lamp); border-radius: 0; }
 
-.user-chip { display: flex; align-items: center; gap: 10px; }
+.user-chip { display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 4px; border-radius: 999px; color: #fff; text-decoration: none; }
+a.user-chip:hover, a.user-chip[aria-current="page"] { color: #fff; background: rgba(255,255,255,.08); }
 .user-chip img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,.3); }
 .user-chip__name { font-weight: 700; line-height: 1.2; }
 .user-chip__title { font-size: var(--t-xs); color: rgba(255,255,255,.65); line-height: 1.2; }
@@ -86,6 +87,9 @@ fieldset.ministers { border: 0; padding: 0; margin: 4px 0 18px; }
 .records .controls { display: grid; gap: 6px; min-width: 200px; }
 .records .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .toggle-active { border: 0; background: none; padding: 0; }
+
+/* ─── Account ─── */
+.account-panel { max-width: 520px; }
 
 /* ─── Responsive ─── */
 @media (max-width: 960px) {

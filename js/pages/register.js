@@ -9,29 +9,6 @@ function setFormDisabled(disabled) {
   btn.textContent = disabled ? 'Sending…' : 'Send request';
 }
 
-function checkStrength(pwd) {
-  let level = 0;
-  if (pwd.length >= 6)  level = 1;
-  if (pwd.length >= 10) level = 2;
-  if (pwd.length >= 6 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) level = 3;
-
-  const labels = [
-    'At least 6 characters.',
-    'Weak. A longer password is harder to guess.',
-    'Good.',
-    'Strong.'
-  ];
-  document.getElementById('strength-fill').dataset.level = pwd ? level : 0;
-  document.getElementById('strength-text').textContent = pwd ? labels[level] : labels[0];
-}
-
-function togglePw(id, btn) {
-  const inp = document.getElementById(id);
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  if (btn) btn.textContent = show ? 'Hide' : 'Show';
-}
-
 async function register(e) {
   e.preventDefault();
 

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account · St. Peter's Basilica</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="loader" class="hidden" role="status">
+  <div class="spinner"></div>
+  <span>Changing your password…</span>
+</div>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="home.html">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 27V17a9 9 0 0 1 18 0v10" stroke-width="2.2"/><path d="M16 4v5M13.5 6h5" stroke-width="1.8"/><path d="M5 27h22" stroke-width="2.2"/></g></svg>
+      <span class="brand__name">St. Peter's Basilica</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Main">
+      <a href="home.html">Dashboard</a>
+      <a href="register-mass.html">Book a Mass</a>
+      <a href="admin.html" data-admin-only hidden>Administration</a>
+      <a href="index.html">Public schedule</a>
+    </nav>
+    <a class="user-chip" href="account.html" aria-current="page" title="Your account">
+      <img id="p-img" src="" alt="">
+      <div class="user-chip__text">
+        <div class="user-chip__name" id="p-name"></div>
+        <div class="user-chip__title" id="p-title"></div>
+      </div>
+    </a>
+    <button class="btn btn--on-dark" type="button" onclick="logout()">Log out</button>
+  </div>
+</header>
+
+<main class="page wrap">
+  <div class="page-head">
+    <div>
+      <h1>Your account</h1>
+      <p>Signed in as <strong id="acc-username"></strong>.</p>
+    </div>
+  </div>
+
+  <section class="panel account-panel" aria-labelledby="pw-title">
+    <div class="panel__head"><h2 id="pw-title">Change password</h2></div>
+
+    <form id="passwordForm" onsubmit="changePassword(event)" novalidate>
+      <input type="text" id="acc-username-field" autocomplete="username" hidden>
+
+      <div class="field">
+        <label for="pw-current">Current password</label>
+        <div class="input-group">
+          <input class="input" type="password" id="pw-current" autocomplete="current-password" required>
+          <button class="input-group__btn" type="button" onclick="togglePw('pw-current', this)" aria-controls="pw-current">Show</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pw-new">New password</label>
+        <div class="input-group">
+          <input class="input" type="password" id="pw-new" autocomplete="new-password" required oninput="checkStrength(this.value)" aria-describedby="strength-text">
+          <button class="input-group__btn" type="button" onclick="togglePw('pw-new', this)" aria-controls="pw-new">Show</button>
+        </div>
+        <div class="strength" id="strength-fill" data-level="0" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="field__hint" id="strength-text">At least 6 characters.</span>
+      </div>
+
+      <div class="field">
+        <label for="pw-confirm">Confirm new password</label>
+        <div class="input-group">
+          <input class="input" type="password" id="pw-confirm" autocomplete="new-password" required>
+          <button class="input-group__btn" type="button" onclick="togglePw('pw-confirm', this)" aria-controls="pw-confirm">Show</button>
+        </div>
+      </div>
+
+      <button class="btn btn--primary" type="submit" id="pw-btn">Change password</button>
+      <div id="pw-msg" class="notice" role="status"></div>
+    </form>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="brand__name">St. Peter's Basilica</span>
+    <span>A Roblox community portal, not affiliated with the Holy See.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/account.js"></script>
+</body>
+</html>

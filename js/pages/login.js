@@ -10,14 +10,6 @@ function setLoginDisabled(disabled) {
   btn.textContent = disabled ? 'Logging in…' : 'Log in';
 }
 
-function togglePw() {
-  const inp = document.getElementById('p');
-  const btn = document.getElementById('toggle-pw-btn');
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  btn.textContent = show ? 'Hide' : 'Show';
-}
-
 function goToDashboard(profile) {
   window.location.href = profile.role === 'admin' ? 'admin.html' : 'home.html';
 }
