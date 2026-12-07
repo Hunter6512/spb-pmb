@@ -3,24 +3,21 @@ let me = null;
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 
 function showMsg(text, type = 'error') {
-  const el = document.getElementById('msg');
-  el.innerText = text;
-  el.className = `show ${type}`;
+  setNotice('msg', text, type);
 }
 
 function renderBookings(data) {
   const tbody = document.getElementById('booking-tbody');
   if (!data.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="table-loading">No bookings yet.</td></tr>';
+    tbody.innerHTML = emptyRow(4, 'No Masses have been booked yet.');
     return;
   }
-  tbody.innerHTML = data.map(item => `
+  tbody.innerHTML = data.slice(0, 8).map(item => `
     <tr>
-      <td><span class="id-badge">${esc(item.id)}</span></td>
-      <td style="font-size:0.76rem;">${esc(fmtDateTime(item.scheduled_time))}</td>
-      <td style="font-size:0.76rem;">${esc(item.mass_type || '—')}</td>
-      <td style="font-size:0.76rem;">${esc(item.celebrant || '—')}</td>
-      <td><span class="badge-status ${STATUS_BADGE[item.status] || 'badge-pending'}">${esc(item.status)}</span></td>
+      <td class="when">${esc(fmtDateTime(item.scheduled_time))}</td>
+      <td>${esc(item.mass_type || '—')}</td>
+      <td>${esc(item.celebrant || '—')}</td>
+      <td>${statusTag(item.status)}</td>
     </tr>`).join('');
 }
 
@@ -32,7 +29,7 @@ async function loadData() {
   } catch (e) {
     console.error(e);
     document.getElementById('booking-tbody').innerHTML =
-      '<tr><td colspan="5" class="table-loading" style="color:#dc3545;">Failed to load data.</td></tr>';
+      emptyRow(4, 'Bookings could not be loaded. Refresh the page to try again.', true);
     initCalendar([], 500);
   }
 }
@@ -42,12 +39,12 @@ function previewPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
   if (!/^image\/(png|jpeg)$/.test(file.type)) {
-    alert('Photo must be PNG or JPG.');
+    showMsg('Choose a PNG or JPG photo.');
     clearPhoto();
     return;
   }
   if (file.size > MAX_PHOTO_BYTES) {
-    alert('Photo must be under 5MB.');
+    showMsg('That photo is larger than 5 MB. Choose a smaller one.');
     clearPhoto();
     return;
   }
@@ -79,9 +76,9 @@ async function submitBooking(e) {
   e.preventDefault();
 
   const timeVal = document.getElementById('f-time').value;
-  if (!timeVal) return showMsg('Please select a Date & Time.');
+  if (!timeVal) return showMsg('Choose the date and time of the Mass.');
   const scheduled = new Date(timeVal);   // datetime-local = เวลาเครื่องผู้ใช้
-  if (isNaN(scheduled)) return showMsg('Invalid Date & Time.');
+  if (isNaN(scheduled)) return showMsg('That date and time is not valid.');
 
   const int = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
   const photoFile = document.getElementById('f-photo').files[0];
@@ -106,13 +103,13 @@ async function submitBooking(e) {
     }).select('id').single();
     if (error) throw error;
 
-    showMsg('Booking confirmed! Your booking ID is: ' + data.id, 'success');
+    showMsg('Booking request sent. Your booking number is ' + data.id + '. Track it on your dashboard.', 'success');
     document.getElementById('bookingForm').reset();
     clearPhoto();
     loadData();
   } catch (err) {
     console.error('[Submit Error]', err);
-    showMsg('Failed to save booking: ' + (err.message || 'Please try again.'));
+    showMsg('The booking was not sent: ' + (err.message || 'try again.'));
   } finally {
     toggleLoader(false);
   }

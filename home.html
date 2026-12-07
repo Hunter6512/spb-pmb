@@ -3,417 +3,96 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Home — St. Peter's Basilica Portal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
-  <style>
-    :root {
-      --primary:      #0d47a1;
-      --primary-dark: #08306b;
-      --primary-light:#1565c0;
-      --accent:       #c8a84b;
-      --accent-light: #e8c96a;
-      --bg:           #f0f2f5;
-      --card:         #ffffff;
-      --text:         #1a1a2e;
-      --muted:        #6b7280;
-      --border:       #dee2e6;
-      --danger:       #dc3545;
-      --radius:       14px;
-      --shadow:       0 4px 24px rgba(13,71,161,0.10);
-      --shadow-lg:    0 12px 48px rgba(13,71,161,0.16);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Lato', sans-serif;
-      color: var(--text);
-      background: var(--bg);
-      overflow-x: hidden;
-    }
-
-    /* ─── NAVBAR ─── */
-    .navbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0.75rem 3rem;
-      background: rgba(8,48,107,0.97);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(200,168,75,0.2);
-      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
-      flex-wrap: wrap; gap: 1rem;
-    }
-    .nav-brand {
-      display: flex; align-items: center; gap: 0.75rem;
-    }
-    .nav-logo {
-      width: 36px; height: 36px;
-      border: 2px solid var(--accent);
-      border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      font-family: 'Cinzel', serif;
-      font-size: 1rem; color: var(--accent);
-    }
-    .nav-title {
-      font-family: 'Cinzel', serif;
-      font-size: 0.78rem;
-      letter-spacing: 0.12em;
-      color: rgba(255,255,255,0.9);
-      line-height: 1.3;
-    }
-    .nav-title span {
-      display: block;
-      font-size: 0.58rem;
-      letter-spacing: 0.2em;
-      color: var(--accent);
-      font-weight: 400;
-    }
-    .nav-right {
-      display: flex; align-items: center; gap: 1.5rem;
-      margin-left: auto;
-    }
-    .user-info {
-      display: flex; align-items: center; gap: 0.75rem;
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 50px;
-      padding: 0.5rem 1rem;
-      backdrop-filter: blur(6px);
-    }
-    .user-avatar {
-      width: 32px; height: 32px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      object-fit: cover;
-      background: #eee;
-    }
-    .user-name {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: rgba(255,255,255,0.85);
-    }
-    .user-title {
-      font-size: 0.6rem;
-      color: rgba(255,255,255,0.5);
-      letter-spacing: 0.08em;
-    }
-    .btn-nav-logout {
-      font-family: 'Cinzel', serif;
-      font-size: 0.7rem;
-      letter-spacing: 0.14em;
-      background: var(--danger);
-      color: white;
-      border: none;
-      border-radius: 6px;
-      padding: 0.55rem 1.4rem;
-      cursor: pointer;
-      font-weight: 700;
-      transition: background 0.2s;
-    }
-    .btn-nav-logout:hover { background: #c82333; }
-
-    /* ─── WELCOME BANNER ─── */
-    .welcome-banner {
-      margin-top: 5rem;
-      padding: 2.5rem 3rem;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-      color: white;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 2rem;
-    }
-    .welcome-left h1 {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(1.4rem, 3vw, 2.2rem);
-      font-weight: 900;
-      margin-bottom: 0.5rem;
-      letter-spacing: 0.05em;
-    }
-    .welcome-left p {
-      font-size: 0.9rem;
-      color: rgba(255,255,255,0.7);
-      line-height: 1.8;
-    }
-    .welcome-actions {
-      display: flex; gap: 1rem;
-    }
-    .btn-primary {
-      font-family: 'Cinzel', serif;
-      font-size: 0.8rem;
-      letter-spacing: 0.15em;
-      background: var(--accent);
-      color: var(--primary-dark);
-      border: none;
-      border-radius: 8px;
-      padding: 0.85rem 2rem;
-      cursor: pointer;
-      font-weight: 700;
-      transition: all 0.2s;
-      text-decoration: none;
-      display: inline-block;
-      box-shadow: 0 4px 16px rgba(200,168,75,0.3);
-    }
-    .btn-primary:hover {
-      background: var(--accent-light);
-      box-shadow: 0 6px 24px rgba(200,168,75,0.5);
-    }
-
-    /* ─── CONTENT ─── */
-    .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
-    section { padding: 4rem 2rem; }
-    .section-title {
-      font-family: 'Cinzel', serif;
-      font-size: clamp(1.3rem, 2.5vw, 1.8rem);
-      font-weight: 700; color: var(--primary-dark);
-      line-height: 1.25; margin-bottom: 0.8rem;
-      letter-spacing: 0.04em;
-    }
-    .divider {
-      width: 48px; height: 2px;
-      background: linear-gradient(to right, var(--accent), transparent);
-      margin-bottom: 2rem;
-    }
-
-    /* ─── ANNOUNCEMENTS ─── */
-    #announcements { background: white; }
-    .announce-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 1.5rem;
-      margin-top: 1.5rem;
-    }
-    .announce-card {
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      overflow: hidden;
-      transition: box-shadow 0.2s, transform 0.2s;
-      background: white;
-    }
-    .announce-card:hover {
-      box-shadow: var(--shadow-lg);
-      transform: translateY(-3px);
-    }
-    .announce-card-img {
-      height: 140px;
-      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 2rem; color: rgba(255,255,255,0.15);
-    }
-    .announce-card-body { padding: 1rem; }
-    .announce-tag {
-      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.18em;
-      text-transform: uppercase; color: var(--accent);
-      margin-bottom: 0.3rem; display: block;
-    }
-    .announce-card-title {
-      font-family: 'Cinzel', serif;
-      font-size: 0.88rem; font-weight: 700;
-      color: var(--primary-dark); line-height: 1.4; margin-bottom: 0.4rem;
-    }
-    .announce-card-text {
-      font-size: 0.78rem; color: var(--muted);
-      line-height: 1.6;
-    }
-    .announce-loading {
-      grid-column: 1/-1;
-      text-align: center; padding: 2rem;
-      color: var(--muted); font-size: 0.8rem;
-    }
-
-    /* ─── CALENDAR ─── */
-    #schedule { background: var(--bg); }
-    .calendar-wrapper {
-      background: white;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      margin-top: 1.5rem;
-    }
-    .calendar-header {
-      background: var(--primary-dark);
-      padding: 1rem 1.5rem;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 1rem;
-    }
-    .calendar-header-title {
-      font-family: 'Cinzel', serif;
-      font-size: 0.78rem; letter-spacing: 0.14em;
-      color: var(--accent);
-    }
-    .cal-nav { display: flex; gap: 6px; }
-    .cal-btn {
-      background: rgba(255,255,255,0.1);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 6px;
-      color: rgba(255,255,255,0.8);
-      font-size: 0.7rem; font-weight: 700;
-      letter-spacing: 0.06em;
-      padding: 5px 12px; cursor: pointer;
-      transition: background 0.2s;
-    }
-    .cal-btn:hover { background: rgba(255,255,255,0.2); }
-    .cal-btn.active { background: var(--accent); color: var(--primary-dark); border-color: var(--accent); }
-    #calendar { padding: 1rem; }
-    .fc .fc-toolbar-title { font-family: 'Cinzel', serif; font-size: 0.95rem; }
-    .fc .fc-button-primary { background: var(--primary); border-color: var(--primary-dark); }
-    .fc .fc-button-primary:hover { background: var(--primary-dark); }
-
-    /* ─── BOOKING TABLE ─── */
-    #my-bookings { background: white; }
-    .table-wrap {
-      margin-top: 1.5rem;
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-    }
-    .booking-table {
-      width: 100%; font-size: 0.8rem;
-      border-collapse: collapse; background: white;
-    }
-    .booking-table thead th {
-      background: var(--primary-dark);
-      color: rgba(255,255,255,0.75);
-      font-family: 'Cinzel', serif;
-      font-size: 0.62rem; letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 0.85rem 1rem; text-align: left;
-    }
-    .booking-table tbody td {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid #f0f2f5;
-    }
-    .booking-table tbody tr:last-child td { border-bottom: none; }
-    .booking-table tbody tr:hover td { background: #f8fafc; }
-    .id-badge {
-      font-family: 'Cinzel', serif;
-      font-size: 0.68rem; font-weight: 700;
-      color: var(--primary); letter-spacing: 0.06em;
-    }
-    .badge-status {
-      display: inline-block; padding: 3px 10px;
-      border-radius: 50px; font-size: 0.6rem;
-      font-weight: 700; letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .badge-pending  { background: #fef3c7; color: #92400e; }
-    .badge-approved { background: #d1fae5; color: #065f46; }
-    .badge-rejected { background: #fee2e2; color: #991b1b; }
-    .badge-review   { background: #e0e7ff; color: #3730a3; }
-    .table-loading {
-      text-align: center; padding: 2rem;
-      color: var(--muted); font-size: 0.8rem;
-    }
-
-    /* ─── FOOTER ─── */
-    footer {
-      background: #04122e;
-      border-top: 1px solid rgba(200,168,75,0.15);
-      padding: 2rem 3rem;
-      text-align: center;
-      font-size: 0.65rem; letter-spacing: 0.12em;
-      color: rgba(255,255,255,0.25);
-    }
-  </style>
+  <title>Dashboard · St. Peter's Basilica</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
-<!-- ─── NAVBAR ─── -->
-<nav class="navbar">
-  <div class="nav-brand" onclick="location.href='home.html'" style="cursor:pointer;" title="Back to dashboard">
-    <div class="nav-logo">✦</div>
-    <div class="nav-title">
-      ST. PETER'S BASILICA
-      <span>Priest Mass Booking Portal</span>
-    </div>
-  </div>
-  <div class="nav-right">
-    <div class="user-info">
-      <img id="p-img" class="user-avatar" src="" alt="profile">
-      <div>
-        <div class="user-name" id="p-name">User</div>
-        <div class="user-title" id="p-title">—</div>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="home.html">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 27V17a9 9 0 0 1 18 0v10" stroke-width="2.2"/><path d="M16 4v5M13.5 6h5" stroke-width="1.8"/><path d="M5 27h22" stroke-width="2.2"/></g></svg>
+      <span class="brand__name">St. Peter's Basilica</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Main">
+      <a href="home.html" aria-current="page">Dashboard</a>
+      <a href="register-mass.html">Book a Mass</a>
+      <a href="admin.html" data-admin-only hidden>Administration</a>
+      <a href="index.html">Public schedule</a>
+    </nav>
+    <div class="user-chip">
+      <img id="p-img" src="" alt="">
+      <div class="user-chip__text">
+        <div class="user-chip__name" id="p-name"></div>
+        <div class="user-chip__title" id="p-title"></div>
       </div>
     </div>
-    <button class="btn-nav-logout" onclick="logout()">LOGOUT</button>
+    <button class="btn btn--on-dark" type="button" onclick="logout()">Log out</button>
   </div>
-</nav>
+</header>
 
-<!-- ─── WELCOME BANNER ─── -->
-<section class="welcome-banner">
-  <div class="welcome-left">
-    <h1>Welcome, <span id="welcome-name">Priest</span></h1>
-    <p>Manage your Mass bookings and view announcements here.</p>
-  </div>
-  <div class="welcome-actions">
-    <a href="register-mass.html" class="btn-primary">+ NEW BOOKING</a>
-  </div>
-</section>
-
-<!-- ─── ANNOUNCEMENTS ─── -->
-<section id="announcements">
-  <div class="container">
-    <h2 class="section-title">Announcements &amp; Updates</h2>
-    <div class="divider"></div>
-    <div class="announce-grid" id="announce-grid">
-      <div class="announce-loading">Loading announcements...</div>
+<main class="page wrap">
+  <div class="page-head">
+    <div>
+      <h1>Welcome, <span id="welcome-name">Father</span></h1>
+      <p>Your bookings, the latest notices and the Basilica's calendar.</p>
     </div>
+    <a class="btn btn--primary" href="register-mass.html">Book a Mass</a>
   </div>
-</section>
 
-<!-- ─── CALENDAR ─── -->
-<section id="schedule">
-  <div class="container">
-    <h2 class="section-title">Mass Calendar</h2>
-    <div class="divider"></div>
-    <div class="calendar-wrapper">
-      <div class="calendar-header">
-        <div class="calendar-header-title">Approved Masses — SPB-PMB</div>
-        <div class="cal-nav">
-          <button class="cal-btn active" onclick="setCalView('dayGridMonth',this)">Month</button>
-          <button class="cal-btn" onclick="setCalView('timeGridWeek',this)">Week</button>
-          <button class="cal-btn" onclick="setCalView('listMonth',this)">List</button>
-        </div>
+  <div class="home-grid">
+    <section class="panel" aria-labelledby="my-bookings-title">
+      <div class="panel__head">
+        <h2 id="my-bookings-title">My bookings</h2>
       </div>
-      <div id="calendar"></div>
-    </div>
-  </div>
-</section>
+      <div class="table-wrap">
+        <table class="records">
+          <thead>
+            <tr><th>Booking</th><th>Date and time</th><th>Mass</th><th>Status</th><th>Note from admin</th></tr>
+          </thead>
+          <tbody id="booking-tbody">
+            <tr><td colspan="5" class="empty">Loading your bookings…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-<!-- ─── MY BOOKINGS ─── -->
-<section id="my-bookings">
-  <div class="container">
-    <h2 class="section-title">My Bookings</h2>
-    <div class="divider"></div>
-    <div class="table-wrap">
-      <table class="booking-table">
-        <thead>
-          <tr>
-            <th>Booking ID</th>
-            <th>Date &amp; Time</th>
-            <th>Mass Type</th>
-            <th>Status</th>
-            <th>Admin Note</th>
-          </tr>
-        </thead>
-        <tbody id="booking-tbody">
-          <tr><td colspan="5" class="table-loading">Loading your bookings...</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <section class="panel" aria-labelledby="notices-title">
+      <div class="panel__head">
+        <h2 id="notices-title">Announcements</h2>
+      </div>
+      <div class="notices notices--compact" id="announce-list">
+        <p class="empty">Loading announcements…</p>
+      </div>
+    </section>
   </div>
-</section>
 
-<!-- ─── FOOTER ─── -->
-<footer>
-  Ver. 1.2 · SPB-PMB Main System · St. Peter's Basilica Priest Mass Booking Portal
+  <section class="panel" aria-labelledby="calendar-title">
+    <div class="panel__head">
+      <h2 id="calendar-title">Approved Masses</h2>
+      <div class="segmented" role="group" aria-label="Calendar view">
+        <button type="button" aria-pressed="true"  onclick="setCalView('dayGridMonth', this)">Month</button>
+        <button type="button" aria-pressed="false" onclick="setCalView('timeGridWeek', this)">Week</button>
+        <button type="button" aria-pressed="false" onclick="setCalView('listMonth', this)">List</button>
+      </div>
+    </div>
+    <div id="calendar" class="calendar"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="brand__name">St. Peter's Basilica</span>
+    <span>A Roblox community portal, not affiliated with the Holy See.</span>
+  </div>
 </footer>
 
-<!-- FullCalendar -->
-<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
-
-<!-- Supabase -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>

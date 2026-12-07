@@ -6,18 +6,30 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const AVATAR_FALLBACK = 'https://www.w3schools.com/howto/img_avatar.png';
 const USERNAME_RE     = /^[A-Za-z0-9._-]{3,32}$/;
 
-const STATUS_BADGE = {
-  'Pending':   'badge-pending',
-  'Approved':  'badge-approved',
-  'Rejected':  'badge-rejected',
-  'On Review': 'badge-review'
+/* สีสถานะตามสีอาภรณ์พิธีกรรม — ต้องตรงกับ --st-* ใน css/base.css */
+const STATUS_CLASS = {
+  'Pending':   'status--pending',
+  'On Review': 'status--review',
+  'Approved':  'status--approved',
+  'Rejected':  'status--rejected'
 };
 const STATUS_COLOR = {
-  'Approved':  '#198754',
-  'Pending':   '#d97706',
-  'On Review': '#3730a3',
-  'Rejected':  '#dc3545'
+  'Pending':   '#4B3A78',
+  'On Review': '#8E3550',
+  'Approved':  '#24583A',
+  'Rejected':  '#8A2623'
 };
+
+/** <span class="status ..."> สำหรับใส่ในตาราง */
+function statusTag(status) {
+  const s = status || 'Pending';
+  return `<span class="status ${STATUS_CLASS[s] || 'status--pending'}">${esc(s === 'On Review' ? 'On review' : s)}</span>`;
+}
+
+/** แถวว่าง / แถว error ในตาราง */
+function emptyRow(cols, text, isError = false) {
+  return `<tr><td colspan="${cols}" class="empty${isError ? ' empty--error' : ''}">${text}</td></tr>`;
+}
 
 /** Escape ข้อความก่อนใส่ลง innerHTML (กัน XSS) */
 function esc(value) {
@@ -98,6 +110,15 @@ function fillUserNav(profile) {
   if (name)  name.textContent  = profile.display_name || profile.username;
   if (title) title.textContent = profile.title || profile.role;
   if (img)   img.src           = profile.avatar_url || AVATAR_FALLBACK;
+  // ลิงก์ Administration เห็นเฉพาะแอดมิน (สิทธิ์จริงคุมด้วย RLS)
+  document.querySelectorAll('[data-admin-only]').forEach(el => { el.hidden = profile.role !== 'admin'; });
+}
+
+/** แสดงข้อความใน .notice (type: error | success | info) */
+function setNotice(el, text, type = 'error') {
+  if (typeof el === 'string') el = document.getElementById(el);
+  el.className = 'notice' + (text ? ' notice--' + type : '');
+  el.textContent = text || '';
 }
 
 /* ─── FullCalendar ─── */
@@ -110,6 +131,9 @@ function initCalendar(events, height = 480) {
   cal = new FullCalendar.Calendar(el, {
     height: height,
     initialView: 'dayGridMonth',
+    eventDisplay: 'block',
+    displayEventTime: true,
+    eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
     headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
     events: events || [],
     eventClick: info => {
@@ -120,8 +144,7 @@ function initCalendar(events, height = 480) {
 }
 
 function setCalView(view, btn) {
-  document.querySelectorAll('.cal-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  btn.closest('.segmented').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
   if (cal) cal.changeView(view);
 }
 
@@ -159,21 +182,24 @@ async function fetchAnnouncements({ activeOnly = true } = {}) {
   return data || [];
 }
 
-/** การ์ดประกาศ (ใช้ทั้งหน้า index และ home) */
-function renderAnnouncementCards(gridId, data, emptyClass, showDate) {
-  const grid = document.getElementById(gridId);
+/** รายการประกาศ (ใช้ทั้งหน้า index และ home) */
+function renderAnnouncements(listId, data) {
+  const list = document.getElementById(listId);
   if (!data.length) {
-    grid.innerHTML = `<div class="${emptyClass}">No announcements at this time.</div>`;
+    list.innerHTML = '<p class="empty">No announcements right now.</p>';
     return;
   }
-  grid.innerHTML = data.map(a => `
-    <div class="announce-card">
-      <div class="announce-card-img">✦</div>
-      <div class="announce-card-body">
-        <span class="announce-tag">${esc(a.tag || 'Notice')}</span>
-        <div class="announce-card-title">${esc(a.title || 'Untitled')}</div>
-        <p class="announce-card-text">${esc(a.content)}</p>
-        ${showDate ? `<div class="announce-card-date">📅 ${esc(fmtDate(a.date))}</div>` : ''}
+  list.innerHTML = data.map(a => `
+    <article class="notice-item">
+      <time class="notice-item__date" datetime="${esc(a.date)}">${esc(fmtDate(a.date))}</time>
+      <div>
+        <h3 class="notice-item__title">${esc(a.title || 'Untitled')} <span class="tag">${esc(a.tag || 'Notice')}</span></h3>
+        <p class="notice-item__body">${esc(a.content)}</p>
       </div>
-    </div>`).join('');
+    </article>`).join('');
+}
+
+function showAnnouncementsError(listId) {
+  document.getElementById(listId).innerHTML =
+    '<p class="empty">Announcements could not be loaded. Refresh the page to try again.</p>';
 }

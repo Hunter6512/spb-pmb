@@ -14,10 +14,15 @@
 
 ```
 index.html, login.html, ...   หน้าเว็บ
+css/base.css                  สี ฟอนต์ ปุ่ม ฟอร์ม ตาราง ใช้ร่วมทุกหน้า
+css/landing.css               หน้าแรก (index)
+css/auth.css                  หน้า login / register
+css/app.css                   หน้า dashboard / จองมิสซา / admin
 js/config.js                  ← ใส่ Supabase URL + anon key ที่นี่
 js/app.js                     ตัวช่วยที่ใช้ร่วมกัน (client, auth, escape, ปฏิทิน)
 js/pages/*.js                 สคริปต์ของแต่ละหน้า
-assets/login-bg.jpg           รูปพื้นหลังหน้า login/register
+assets/login-bg.jpg           รูปพื้นหลัง (หน้าแรก, login, register)
+assets/favicon.svg            ไอคอนแท็บ
 supabase/schema.sql           ตาราง + สิทธิ์ (RLS) + storage — รันใน Supabase
 ```
 

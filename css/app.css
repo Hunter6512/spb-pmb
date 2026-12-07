@@ -1,0 +1,101 @@
+/* ═══════════════════════════════════════════════════════════
+   SPB-PMB — app.css  (home.html, register-mass.html, admin.html)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── Top bar ─── */
+.topbar { background: var(--ink); color: #fff; border-bottom: 2px solid var(--lamp); }
+.topbar .wrap { display: flex; align-items: center; gap: 32px; min-height: 64px; }
+.topbar .brand__name { color: #fff; }
+.topbar__nav { display: flex; gap: 4px; margin-right: auto; }
+.topbar__nav a {
+  padding: 8px 12px; border-radius: var(--r-sm);
+  color: rgba(255,255,255,.75); text-decoration: none; font-weight: 500; white-space: nowrap;
+}
+.topbar__nav a:hover { color: #fff; background: rgba(255,255,255,.07); }
+.topbar__nav a[aria-current="page"] { color: #fff; box-shadow: inset 0 -2px 0 var(--lamp); border-radius: 0; }
+
+.user-chip { display: flex; align-items: center; gap: 10px; }
+.user-chip img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255,255,255,.3); }
+.user-chip__name { font-weight: 700; line-height: 1.2; }
+.user-chip__title { font-size: var(--t-xs); color: rgba(255,255,255,.65); line-height: 1.2; }
+.topbar .btn--on-dark { min-height: 34px; padding: 0 14px; font-size: var(--t-sm); }
+
+/* ─── Page heading ─── */
+.page { padding-block: 40px 64px; }
+.page-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.page-head h1 { font-size: var(--t-3xl); margin-bottom: 4px; }
+.page-head p { color: var(--ink-2); }
+
+/* a table inside a panel runs edge to edge instead of drawing a second frame */
+.panel > .table-wrap { border: 0; border-radius: 0; margin: 0 calc(-1 * var(--pad)) calc(-1 * var(--pad)); border-top: 1px solid var(--line); }
+.panel > .table-wrap .records th:first-child, .panel > .table-wrap .records td:first-child { padding-left: var(--pad); }
+.panel > .table-wrap .records th:last-child,  .panel > .table-wrap .records td:last-child  { padding-right: var(--pad); }
+
+/* ─── Home: my bookings beside announcements, calendar below ─── */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--gap); align-items: start; margin-bottom: var(--gap); }
+
+/* ─── Book a Mass ─── */
+.booking-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--gap); align-items: start; }
+.booking-grid__side { display: grid; gap: var(--gap); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+.form-grid .field--full { grid-column: 1 / -1; }
+
+fieldset.ministers { border: 0; padding: 0; margin: 4px 0 18px; }
+.ministers legend { font-size: var(--t-sm); font-weight: 700; margin-bottom: 8px; }
+.ministers__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.minister {
+  display: grid; gap: 4px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-sm); background: #FAF9FC;
+}
+.minister label { font-size: var(--t-xs); font-weight: 700; color: var(--ink-2); }
+.minister input { width: 100%; border: 0; background: none; font-size: var(--t-lg); font-variant-numeric: tabular-nums; padding: 0; }
+.minister input:focus { outline: none; }
+.minister:focus-within { border-color: var(--vespers); box-shadow: var(--focus); }
+
+.upload {
+  display: grid; place-items: center; gap: 4px;
+  min-height: 140px; padding: 16px;
+  border: 1px dashed var(--line-strong); border-radius: var(--r-sm);
+  background: #FAF9FC; color: var(--ink-2); text-align: center; cursor: pointer;
+}
+.upload:hover, .upload:focus-visible { border-color: var(--vespers); color: var(--vespers); }
+.upload img { max-height: 220px; border-radius: var(--r-sm); }
+.upload__hint { font-size: var(--t-xs); color: var(--ink-3); }
+
+/* ─── Admin ─── */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 28px; overflow-x: auto; }
+.tabs button {
+  padding: 12px 16px; border: 0; background: none;
+  font-weight: 700; color: var(--ink-2); white-space: nowrap;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { color: var(--vespers); box-shadow: inset 0 -2px 0 var(--vespers); }
+.tabs .count {
+  display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px;
+  background: var(--vespers); color: #fff; font-size: var(--t-xs); line-height: 20px; text-align: center;
+}
+.tab-panel[hidden] { display: none; }
+
+.admin-split { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.records .booking-meta { margin-top: 4px; font-size: var(--t-xs); color: var(--ink-2); }
+.records .booking-meta a { font-weight: 700; }
+.records .controls { display: grid; gap: 6px; min-width: 200px; }
+.records .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.toggle-active { border: 0; background: none; padding: 0; }
+
+/* ─── Responsive ─── */
+@media (max-width: 960px) {
+  .home-grid, .booking-grid, .admin-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .topbar .wrap { flex-wrap: wrap; gap: 8px 16px; padding-block: 10px; }
+  .topbar__nav { order: 3; width: 100%; margin: 0 -12px; overflow-x: auto; }
+  .user-chip { margin-left: auto; }
+  .user-chip__text { display: none; }
+  .form-grid { grid-template-columns: 1fr; }
+  .ministers__grid { grid-template-columns: repeat(2, 1fr); }
+}

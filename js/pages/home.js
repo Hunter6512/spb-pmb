@@ -4,16 +4,16 @@ let me = null;
 function renderMyBookings(data) {
   const tbody = document.getElementById('booking-tbody');
   if (!data.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="table-loading">No bookings yet. <a href="register-mass.html" style="color:var(--primary);font-weight:700;">Create one</a></td></tr>';
+    tbody.innerHTML = emptyRow(5, 'You have no bookings yet. <a href="register-mass.html">Book your first Mass</a>.');
     return;
   }
   tbody.innerHTML = data.map(item => `
     <tr>
-      <td><span class="id-badge">${esc(item.id)}</span></td>
-      <td style="font-size:0.76rem;">${esc(fmtDateTime(item.scheduled_time))}</td>
-      <td style="font-size:0.76rem;">${esc(item.mass_type || '—')}</td>
-      <td><span class="badge-status ${STATUS_BADGE[item.status] || 'badge-pending'}">${esc(item.status)}</span></td>
-      <td style="font-size:0.75rem;">${item.admin_note ? `<small style="color:#666;">${esc(item.admin_note)}</small>` : '—'}</td>
+      <td class="id">${esc(item.id)}</td>
+      <td class="when">${esc(fmtDateTime(item.scheduled_time))}</td>
+      <td>${esc(item.mass_type || '—')}</td>
+      <td>${statusTag(item.status)}</td>
+      <td class="muted">${item.admin_note ? esc(item.admin_note) : '—'}</td>
     </tr>`).join('');
 }
 
@@ -26,14 +26,15 @@ async function loadData() {
     ]);
     if (mine.error) throw mine.error;
 
-    renderAnnouncementCards('announce-grid', announcements, 'announce-loading', false);
-    initCalendar(toCalendarEvents(publicBookings.filter(b => b.status === 'Approved')));
+    renderAnnouncements('announce-list', announcements);
+    initCalendar(toCalendarEvents(publicBookings.filter(b => b.status === 'Approved')), 520);
     renderMyBookings(mine.data || []);
   } catch (e) {
     console.error(e);
-    document.getElementById('announce-grid').innerHTML =
-      '<div class="announce-loading" style="color:#dc3545;">Failed to load data.</div>';
-    initCalendar([]);
+    showAnnouncementsError('announce-list');
+    document.getElementById('booking-tbody').innerHTML =
+      emptyRow(5, 'Your bookings could not be loaded. Refresh the page to try again.', true);
+    initCalendar([], 520);
   }
 }
 
@@ -41,7 +42,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   me = await requireAuth();
   if (!me) return;
   fillUserNav(me);
-  document.getElementById('welcome-name').textContent =
-    (me.display_name || me.username || 'Priest').split(' ')[0];
+  document.getElementById('welcome-name').textContent = me.display_name || me.username;
   loadData();
 });

@@ -1,38 +1,35 @@
 /* register.html */
 
-function showMsg(text, isSuccess = false) {
-  const el = document.getElementById('msg');
-  el.innerText = text;
-  el.classList.toggle('success', isSuccess);
+function showMsg(text) {
+  setNotice('msg', text, 'error');
 }
 function setFormDisabled(disabled) {
   const btn = document.getElementById('registerBtn');
   btn.disabled = disabled;
-  btn.textContent = disabled ? 'CREATING...' : 'CREATE ACCOUNT';
+  btn.textContent = disabled ? 'Sending…' : 'Send request';
 }
 
 function checkStrength(pwd) {
-  let strength = 0;
-  if (pwd.length >= 6)  strength = 1;
-  if (pwd.length >= 10) strength = 2;
-  if (/[A-Z]/.test(pwd) && /[0-9]/.test(pwd) && pwd.length >= 6) strength = 3;
+  let level = 0;
+  if (pwd.length >= 6)  level = 1;
+  if (pwd.length >= 10) level = 2;
+  if (pwd.length >= 6 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) level = 3;
 
-  const levels = [
-    { width: '0%',   label: 'Too Short', color: 'rgba(220,53,69,0.6)' },
-    { width: '33%',  label: 'Weak',      color: 'rgba(255,193,7,0.6)' },
-    { width: '66%',  label: 'Good',      color: 'rgba(66,165,245,0.6)' },
-    { width: '100%', label: 'Strong',    color: 'rgba(76,175,80,0.6)' }
+  const labels = [
+    'At least 6 characters.',
+    'Weak. A longer password is harder to guess.',
+    'Good.',
+    'Strong.'
   ];
-  const level = levels[strength];
-  const fill  = document.getElementById('strength-fill');
-  fill.style.width = level.width;
-  fill.style.backgroundColor = level.color;
-  document.getElementById('strength-text').textContent = level.label;
+  document.getElementById('strength-fill').dataset.level = pwd ? level : 0;
+  document.getElementById('strength-text').textContent = pwd ? labels[level] : labels[0];
 }
 
-function togglePw(id) {
+function togglePw(id, btn) {
   const inp = document.getElementById(id);
-  inp.type = inp.type === 'password' ? 'text' : 'password';
+  const show = inp.type === 'password';
+  inp.type = show ? 'text' : 'password';
+  if (btn) btn.textContent = show ? 'Hide' : 'Show';
 }
 
 async function register(e) {
@@ -44,11 +41,11 @@ async function register(e) {
   const discord = document.getElementById('discord').value.trim();
   const agree   = document.getElementById('agree').checked;
 
-  if (!u || !p || !pc)          return showMsg('Please fill in all required fields.');
-  if (!USERNAME_RE.test(u))     return showMsg('Username must be 3–32 characters: letters, numbers, . _ -');
-  if (p.length < 6)             return showMsg('Password must be at least 6 characters.');
-  if (p !== pc)                 return showMsg('Passwords do not match.');
-  if (!agree)                   return showMsg('Please agree to the Terms of Service.');
+  if (!u || !p || !pc)      return showMsg('Fill in your username and both password fields.');
+  if (!USERNAME_RE.test(u)) return showMsg('Usernames are 3–32 characters: letters, numbers, dot, dash or underscore.');
+  if (p.length < 6)         return showMsg('Use a password of at least 6 characters.');
+  if (p !== pc)             return showMsg('The two passwords are different. Type them again.');
+  if (!agree)               return showMsg('Tick the box to confirm you will follow the community rules.');
 
   showMsg('');
   toggleLoader(true);
@@ -57,7 +54,7 @@ async function register(e) {
   try {
     const { data: available, error: rpcErr } = await sb.rpc('username_available', { p_username: u });
     if (rpcErr) throw rpcErr;
-    if (!available) return showMsg('Username already exists. Please try another.');
+    if (!available) return showMsg('That username is already taken. Choose another one.');
 
     const { error } = await sb.auth.signUp({
       email: usernameToEmail(u),
@@ -66,18 +63,18 @@ async function register(e) {
     });
     if (error) {
       return showMsg(/registered|exists/i.test(error.message)
-        ? 'Username already exists. Please try another.'
+        ? 'That username is already taken. Choose another one.'
         : error.message);
     }
 
     // บัญชียังรออนุมัติ — ไม่ต้องค้าง session ไว้
     await sb.auth.signOut();
 
-    document.getElementById('registerForm').classList.add('hidden');
-    document.getElementById('successState').classList.add('show');
+    document.getElementById('registerForm').hidden = true;
+    document.getElementById('successState').hidden = false;
   } catch (err) {
     console.error('[Register Error]', err);
-    showMsg('Connection failed. Please try again.');
+    showMsg('The server could not be reached. Check your connection and try again.');
   } finally {
     toggleLoader(false);
     setFormDisabled(false);
@@ -85,5 +82,5 @@ async function register(e) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('register-bg').style.backgroundImage = "url('assets/login-bg.jpg')";
+  document.getElementById('u').focus();
 });
