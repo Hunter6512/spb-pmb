@@ -282,6 +282,23 @@ create policy "mass-photos: approved users upload own folder" on storage.objects
   );
 
 
+-- ───────────────────────────────────────────────────────────────
+--  5. API GRANTS — ให้สิทธิ์เท่าที่หน้าเว็บใช้ (ไม่พึ่งค่า "Grant API access automatically")
+--     แถวไหนเห็น/แก้ได้ ยังถูกกรองด้วย RLS ข้างบนอีกชั้น
+-- ───────────────────────────────────────────────────────────────
+grant usage on schema public to anon, authenticated;
+
+revoke all on public.profiles, public.bookings, public.announcements from anon, authenticated;
+
+grant select, update                 on public.profiles      to authenticated;
+grant select, insert, update, delete on public.bookings      to authenticated;
+grant select                         on public.announcements to anon;
+grant select, insert, update, delete on public.announcements to authenticated;
+
+grant execute on function public.is_admin()    to anon, authenticated;
+grant execute on function public.is_approved() to anon, authenticated;
+
+
 -- ═══════════════════════════════════════════════════════════════
 --  ตั้งแอดมินคนแรก (รันแยกหลังสมัครผ่านหน้าเว็บแล้ว — เปลี่ยน YOUR_USERNAME):
 --
