@@ -1,0 +1,291 @@
+-- ═══════════════════════════════════════════════════════════════
+--  SPB-PMB — Supabase schema
+--  วิธีใช้: Supabase Dashboard → SQL Editor → วางทั้งไฟล์ → Run
+--  รันซ้ำได้ (ใช้ if not exists / or replace / drop policy if exists)
+-- ═══════════════════════════════════════════════════════════════
+
+
+-- ───────────────────────────────────────────────────────────────
+--  1. PROFILES  (แทนชีต Admin_Profiles + Priest_Profiles_* + Pending_Registrations)
+--     1 แถวต่อ 1 ผู้ใช้ใน auth.users — รหัสผ่านเก็บใน Supabase Auth (bcrypt) ไม่ใช่ที่นี่
+-- ───────────────────────────────────────────────────────────────
+create table if not exists public.profiles (
+  id              uuid primary key references auth.users (id) on delete cascade,
+  username        text not null,
+  roblox_username text,
+  display_name    text,
+  title           text not null default 'Priest',
+  role            text not null default 'priest'
+                  check (role in ('admin', 'cardinal', 'archbishop', 'bishop', 'priest')),
+  status          text not null default 'pending'
+                  check (status in ('pending', 'approved', 'rejected')),
+  discord         text,
+  avatar_url      text,
+  created_at      timestamptz not null default now()
+);
+
+create unique index if not exists profiles_username_lower_idx on public.profiles (lower(username));
+
+
+-- สร้าง profile อัตโนมัติเมื่อมีคนสมัคร (role/status ถูกบังคับเป็น priest/pending เสมอ)
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  uname text := coalesce(nullif(trim(new.raw_user_meta_data ->> 'username'), ''),
+                         split_part(new.email, '@', 1));
+begin
+  insert into public.profiles (id, username, roblox_username, display_name, discord)
+  values (new.id, uname, uname, uname,
+          nullif(trim(new.raw_user_meta_data ->> 'discord'), ''));
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+
+-- ตัวช่วยเช็คสิทธิ์ (security definer เพื่อไม่ให้ RLS ของ profiles วนซ้ำตัวเอง)
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin' and status = 'approved'
+  );
+$$;
+
+create or replace function public.is_approved()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and status = 'approved'
+  );
+$$;
+
+-- หน้า Register ใช้เช็คว่า username ว่างไหม (คืนแค่ true/false ไม่เปิดเผยข้อมูลอื่น)
+create or replace function public.username_available(p_username text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select not exists (
+    select 1 from public.profiles where lower(username) = lower(trim(p_username))
+  );
+$$;
+
+grant execute on function public.username_available(text) to anon, authenticated;
+
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "profiles: read own or admin" on public.profiles;
+create policy "profiles: read own or admin" on public.profiles
+  for select to authenticated
+  using (id = auth.uid() or public.is_admin());
+
+-- ผู้ใช้ทั่วไปแก้ profile ตัวเองไม่ได้ (กันยกระดับ role/status เอง) — แอดมินเท่านั้น
+drop policy if exists "profiles: admin update" on public.profiles;
+create policy "profiles: admin update" on public.profiles
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+
+-- ───────────────────────────────────────────────────────────────
+--  2. BOOKINGS  (แทนชีต Bookings)
+-- ───────────────────────────────────────────────────────────────
+create table if not exists public.bookings (
+  id               text primary key
+                   default ('BK-' || floor(extract(epoch from clock_timestamp()) * 1000)::bigint::text),
+  user_id          uuid not null default auth.uid() references public.profiles (id) on delete cascade,
+  scheduled_time   timestamptz not null,
+  created_at       timestamptz not null default now(),
+  booker_type      text,
+  celebrant_title  text,
+  celebrant_roblox text,
+  organization     text,
+  mass_type        text not null,
+  cross_bearer     int not null default 0 check (cross_bearer   between 0 and 50),
+  mc_count         int not null default 0 check (mc_count       between 0 and 50),
+  thurifer_count   int not null default 0 check (thurifer_count between 0 and 50),
+  candle_bearers   int not null default 0 check (candle_bearers between 0 and 50),
+  concelebrants    int not null default 0 check (concelebrants  between 0 and 50),
+  altar_boys       int not null default 0 check (altar_boys     between 0 and 50),
+  deacons          int not null default 0 check (deacons        between 0 and 50),
+  celebret_link    text,
+  notes            text,
+  photo_url        text,
+  status           text not null default 'Pending'
+                   check (status in ('Pending', 'On Review', 'Approved', 'Rejected')),
+  admin_note       text,
+  updated_at       timestamptz not null default now()
+);
+
+create index if not exists bookings_user_idx      on public.bookings (user_id);
+create index if not exists bookings_scheduled_idx on public.bookings (scheduled_time);
+
+
+-- ข้อมูลผู้จองมาจาก profile เสมอ — ค่าที่ browser ส่งมาถูกเขียนทับ
+create or replace function public.bookings_before_insert()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  p public.profiles;
+begin
+  select * into p from public.profiles where id = auth.uid();
+  if p.id is null then
+    raise exception 'Not signed in';
+  end if;
+
+  new.id               := 'BK-' || floor(extract(epoch from clock_timestamp()) * 1000)::bigint::text;
+  new.user_id          := p.id;
+  new.booker_type      := upper(p.role);
+  new.celebrant_title  := p.title;
+  new.celebrant_roblox := coalesce(p.roblox_username, p.username);
+  new.status           := 'Pending';
+  new.admin_note       := null;
+  new.created_at       := now();
+  new.updated_at       := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists bookings_before_insert on public.bookings;
+create trigger bookings_before_insert
+  before insert on public.bookings
+  for each row execute function public.bookings_before_insert();
+
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  return new;
+end;
+$$;
+
+drop trigger if exists bookings_touch_updated on public.bookings;
+create trigger bookings_touch_updated
+  before update on public.bookings
+  for each row execute function public.touch_updated_at();
+
+
+alter table public.bookings enable row level security;
+
+drop policy if exists "bookings: read own or admin" on public.bookings;
+create policy "bookings: read own or admin" on public.bookings
+  for select to authenticated
+  using (user_id = auth.uid() or public.is_admin());
+
+drop policy if exists "bookings: approved users insert" on public.bookings;
+create policy "bookings: approved users insert" on public.bookings
+  for insert to authenticated
+  with check (public.is_approved() and user_id = auth.uid());
+
+drop policy if exists "bookings: admin update" on public.bookings;
+create policy "bookings: admin update" on public.bookings
+  for update to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+drop policy if exists "bookings: admin delete" on public.bookings;
+create policy "bookings: admin delete" on public.bookings
+  for delete to authenticated
+  using (public.is_admin());
+
+
+-- ตารางสาธารณะ (หน้าแรก / ปฏิทิน): เฉพาะคอลัมน์ที่เปิดเผยได้ — ไม่มี notes / admin_note / user_id
+-- (view นี้ตั้งใจให้รันด้วยสิทธิ์เจ้าของ จึงข้าม RLS ของ bookings ได้; Supabase linter จะเตือน "security definer view" ซึ่งตั้งใจไว้)
+create or replace view public.bookings_public as
+  select id,
+         scheduled_time,
+         mass_type,
+         organization,
+         nullif(trim(concat_ws(' ', celebrant_title, celebrant_roblox)), '') as celebrant,
+         celebrant_roblox,
+         status,
+         created_at
+  from public.bookings;
+
+revoke all on public.bookings_public from anon, authenticated;
+grant select on public.bookings_public to anon, authenticated;
+
+
+-- ───────────────────────────────────────────────────────────────
+--  3. ANNOUNCEMENTS  (แทนชีต Announcements)
+-- ───────────────────────────────────────────────────────────────
+create table if not exists public.announcements (
+  id         bigint generated always as identity primary key,
+  title      text not null,
+  content    text not null default '',
+  date       date not null default current_date,
+  tag        text not null default 'Notice',
+  active     boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+alter table public.announcements enable row level security;
+
+drop policy if exists "announcements: public read active" on public.announcements;
+create policy "announcements: public read active" on public.announcements
+  for select to anon, authenticated
+  using (active or public.is_admin());
+
+drop policy if exists "announcements: admin write" on public.announcements;
+create policy "announcements: admin write" on public.announcements
+  for all to authenticated
+  using (public.is_admin())
+  with check (public.is_admin());
+
+
+-- ───────────────────────────────────────────────────────────────
+--  4. STORAGE — รูปประกอบการจอง (แทน Google Drive folder)
+--     อ่านได้ทุกคนผ่าน public URL; อัปโหลดได้เฉพาะผู้ใช้ที่อนุมัติแล้ว ลงโฟลเดอร์ของตัวเอง
+-- ───────────────────────────────────────────────────────────────
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('mass-photos', 'mass-photos', true, 5242880, array['image/png', 'image/jpeg'])
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "mass-photos: approved users upload own folder" on storage.objects;
+create policy "mass-photos: approved users upload own folder" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'mass-photos'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and public.is_approved()
+  );
+
+
+-- ═══════════════════════════════════════════════════════════════
+--  ตั้งแอดมินคนแรก (รันแยกหลังสมัครผ่านหน้าเว็บแล้ว — เปลี่ยน YOUR_USERNAME):
+--
+--  update public.profiles
+--     set role = 'admin', status = 'approved', title = 'Administrator'
+--   where lower(username) = lower('YOUR_USERNAME');
+-- ═══════════════════════════════════════════════════════════════

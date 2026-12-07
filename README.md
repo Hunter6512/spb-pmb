@@ -1,0 +1,77 @@
+# SPB-PMB — St. Peter's Basilica Priest Mass Booking Portal
+
+เว็บจองมิสซาสำหรับบาทหลวง — static site บน **GitHub Pages** ใช้ **Supabase** เป็นฐานข้อมูล, ระบบล็อกอิน และที่เก็บรูป
+
+| หน้า | ใครเข้าได้ | ทำอะไร |
+|---|---|---|
+| `index.html` | ทุกคน | ประกาศ, ปฏิทิน, ตารางการจอง, สถิติ |
+| `login.html` / `register.html` | ทุกคน | ล็อกอิน / สมัคร (ต้องรอแอดมินอนุมัติ) |
+| `home.html` | บาทหลวงที่อนุมัติแล้ว | ประกาศ, ปฏิทิน, การจองของฉัน |
+| `register-mass.html` | บาทหลวงที่อนุมัติแล้ว | จองมิสซา + อัปโหลดรูป |
+| `admin.html` | แอดมิน | จัดการประกาศ, เปลี่ยนสถานะการจอง, อนุมัติสมาชิก |
+
+## โครงสร้าง
+
+```
+index.html, login.html, ...   หน้าเว็บ
+js/config.js                  ← ใส่ Supabase URL + anon key ที่นี่
+js/app.js                     ตัวช่วยที่ใช้ร่วมกัน (client, auth, escape, ปฏิทิน)
+js/pages/*.js                 สคริปต์ของแต่ละหน้า
+assets/login-bg.jpg           รูปพื้นหลังหน้า login/register
+supabase/schema.sql           ตาราง + สิทธิ์ (RLS) + storage — รันใน Supabase
+```
+
+## ความปลอดภัย
+
+- รหัสผ่านเก็บใน **Supabase Auth** (bcrypt) — ไม่มีในตารางของเรา
+- สิทธิ์บังคับด้วย **Row Level Security** ในฐานข้อมูล ไม่ใช่ที่หน้าเว็บ:
+  - ผู้ใช้เห็นเฉพาะ profile / การจองของตัวเอง; แอดมินเห็นทั้งหมด
+  - เฉพาะแอดมินที่เปลี่ยนสถานะการจอง, อนุมัติสมาชิก, แก้ประกาศได้
+  - ข้อมูลผู้จอง (title / roblox / rank) ฐานข้อมูลเติมจาก profile — ปลอมจาก browser ไม่ได้
+  - หน้าสาธารณะอ่านผ่าน view `bookings_public` ซึ่งไม่มี notes / admin note
+- `anon key` ใน `js/config.js` **เปิดเผยได้** (ออกแบบมาให้อยู่ฝั่ง browser) — แต่ **ห้าม** ใส่ `service_role` key
+
+---
+
+## ติดตั้ง (ครั้งแรก)
+
+### 1. สร้าง Supabase project
+1. ไปที่ <https://supabase.com> → **New project** (เลือก region ใกล้ผู้ใช้ เช่น Singapore)
+2. **SQL Editor** → New query → วางทั้งไฟล์ `supabase/schema.sql` → **Run**
+3. **Authentication → Sign In / Providers → Email**:
+   - เปิด **Enable Email provider**
+   - **ปิด "Confirm email"** ← สำคัญ (ระบบใช้อีเมลภายใน `<username>@spb-pmb.local` ที่รับเมลไม่ได้)
+4. **Project Settings → API** → คัดลอก **Project URL** และ **anon / publishable key**
+
+### 2. ใส่ค่าใน `js/config.js`
+```js
+const SUPABASE_URL      = 'https://xxxx.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJ...';
+```
+commit + push แล้ว GitHub Pages จะอัปเดตเอง
+
+### 3. ตั้งแอดมินคนแรก
+1. เปิดเว็บ → **Register** สมัครด้วย username ของคุณ
+2. Supabase → SQL Editor → รัน (เปลี่ยน `YOUR_USERNAME`):
+   ```sql
+   update public.profiles
+      set role = 'admin', status = 'approved', title = 'Administrator'
+    where lower(username) = lower('YOUR_USERNAME');
+   ```
+3. ล็อกอิน → จะเข้าหน้า Admin; สมาชิกคนอื่นอนุมัติผ่านแท็บ **Pending Approvals**
+
+### ตั้งค่าบาทหลวงระดับสูง / รูปโปรไฟล์
+แก้ได้ใน Supabase → **Table Editor → profiles**:
+`role` (`priest` / `bishop` / `archbishop` / `cardinal` / `admin`), `title`, `roblox_username`, `display_name`, `avatar_url` (ลิงก์รูป)
+
+## ทดลองในเครื่อง
+ต้องเปิดผ่าน web server (เปิดไฟล์ตรงๆ แบบ `file://` จะใช้ไม่ได้):
+```bash
+npx serve .        # หรือ: python -m http.server 8000
+```
+
+## ข้อจำกัด / สิ่งที่ยังไม่มี
+- **ลืมรหัสผ่าน:** ไม่มีอีเมลจริง — แอดมินรีเซ็ตให้ได้ที่ Supabase → Authentication → Users
+- **แจ้งเตือนอีเมลแอดมิน** (ของเดิมใน Apps Script) ยังไม่ได้ย้าย — ทำต่อได้ด้วย Database Webhook / Edge Function
+- ตาราง `Liturgical_Ordo` จาก Google Sheet เดิมยังไม่ได้ย้าย (โค้ดเดิมก็ไม่ได้ใช้)
+- ถ้า Supabase ไม่ยอมรับโดเมน `spb-pmb.local` ตอนสมัคร ให้เปลี่ยน `AUTH_EMAIL_DOMAIN` ใน `js/config.js` (ทำก่อนมีผู้ใช้)

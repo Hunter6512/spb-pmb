@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register Mass — St. Peter's Basilica Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Lato:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary:      #0d47a1;
+      --primary-dark: #08306b;
+      --primary-light:#1565c0;
+      --accent:       #c8a84b;
+      --accent-light: #e8c96a;
+      --bg:           #f0f2f5;
+      --card:         #ffffff;
+      --text:         #1a1a2e;
+      --muted:        #6b7280;
+      --border:       #dee2e6;
+      --success:      #198754;
+      --danger:       #dc3545;
+      --radius:       14px;
+      --shadow:       0 4px 24px rgba(13,71,161,0.10);
+      --shadow-lg:    0 12px 48px rgba(13,71,161,0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Lato', sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* ─── LOADER ─── */
+    #loader {
+      position: fixed; inset: 0; z-index: 9999;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(4px);
+      display: flex; flex-direction: column;
+      justify-content: center; align-items: center; gap: 12px;
+    }
+    #loader.hidden { display: none; }
+    .spinner-border {
+      width: 2.5rem; height: 2.5rem;
+      border: 3px solid #f0f2f5;
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    .loader-text {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem; letter-spacing: 0.2em;
+      color: var(--primary);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── NAVBAR ─── */
+    .navbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 3rem;
+      background: rgba(8,48,107,0.97);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(200,168,75,0.2);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 0.75rem;
+    }
+    .nav-logo {
+      width: 36px; height: 36px;
+      border: 2px solid var(--accent);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-size: 1rem; color: var(--accent);
+    }
+    .nav-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.9);
+      line-height: 1.3;
+    }
+    .nav-title span {
+      display: block;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      color: var(--accent);
+      font-weight: 400;
+    }
+    .nav-right {
+      display: flex; align-items: center; gap: 1.5rem;
+      margin-left: auto;
+    }
+    .user-info {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      padding: 0.5rem 1rem;
+    }
+    .user-avatar {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      object-fit: cover;
+      background: #eee;
+    }
+    .user-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: rgba(255,255,255,0.85);
+    }
+    .btn-nav-logout {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      background: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 0.55rem 1.4rem;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.2s;
+    }
+    .btn-nav-logout:hover { background: #c82333; }
+
+    /* ─── CONTENT ─── */
+    main { margin-top: 5rem; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+    section { padding: 4rem 2rem; }
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.3rem, 2.5vw, 1.8rem);
+      font-weight: 700; color: var(--primary-dark);
+      letter-spacing: 0.04em; margin-bottom: 0.8rem;
+    }
+    .divider {
+      width: 48px; height: 2px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      margin-bottom: 2rem;
+    }
+
+    /* ─── FORM SECTION ─── */
+    #booking { background: white; }
+    .form-wrapper {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 2.5rem;
+      margin-top: 2rem;
+    }
+    .form-card {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+    }
+    .form-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: var(--primary);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ─── FORM FIELDS ─── */
+    .form-group { margin-bottom: 1.2rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .form-control, .form-select {
+      width: 100%;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      padding: 0.7rem 0.9rem;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13,71,161,0.08);
+      outline: none;
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 80px;
+      font-family: 'Lato', sans-serif;
+    }
+
+    /* ─── MINISTER GRID ─── */
+    .minister-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .minister-field {
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .minister-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .minister-field input {
+      width: 100%;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 6px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* ─── PHOTO UPLOAD ─── */
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: border-color 0.2s, background 0.2s;
+      min-height: 100px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .upload-box:hover {
+      border-color: var(--primary);
+      background: #eef2fb;
+    }
+    .upload-icon { font-size: 1.8rem; margin-bottom: 6px; }
+    .upload-hint {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: 0.05em;
+    }
+    .upload-hint-sub {
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    #upload-preview {
+      width: 100%;
+      max-height: 140px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    #upload-preview.hidden { display: none; }
+    .btn-clear-photo {
+      background: none; border: none;
+      font-size: 0.68rem;
+      color: var(--danger);
+      cursor: pointer;
+      margin-top: 4px;
+      padding: 0;
+      font-weight: 700;
+    }
+    .btn-clear-photo:hover { text-decoration: underline; }
+    #f-photo { display: none; }
+
+    /* ─── SUBMIT BUTTON ─── */
+    .btn-submit {
+      width: 100%;
+      background: var(--success);
+      border: none;
+      color: white;
+      font-family: 'Cinzel', serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.15em;
+      font-weight: 700;
+      padding: 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      margin-top: 1rem;
+    }
+    .btn-submit:hover { background: #146c43; }
+    .btn-submit:active { transform: scale(0.98); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    /* ─── CALENDAR + TABLE ─── */
+    .calendar-wrapper {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-top: 2rem;
+      border: 1px solid var(--border);
+    }
+    .calendar-header {
+      background: var(--primary-dark);
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    .calendar-header-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem; letter-spacing: 0.14em;
+      color: var(--accent);
+    }
+    .cal-nav { display: flex; gap: 6px; }
+    .cal-btn {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px;
+      color: rgba(255,255,255,0.8);
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 5px 12px; cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cal-btn:hover { background: rgba(255,255,255,0.2); }
+    .cal-btn.active { background: var(--accent); color: var(--primary-dark); border-color: var(--accent); }
+    #calendar { padding: 1rem; }
+    .fc .fc-toolbar-title { font-family: 'Cinzel', serif; font-size: 0.95rem; }
+    .fc .fc-button-primary { background: var(--primary); border-color: var(--primary-dark); }
+    .fc .fc-button-primary:hover { background: var(--primary-dark); }
+
+    /* ─── TABLE ─── */
+    #bookings { background: white; }
+    .table-wrap {
+      margin-top: 2rem;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+    .booking-table {
+      width: 100%; font-size: 0.8rem;
+      border-collapse: collapse; background: white;
+    }
+    .booking-table thead th {
+      background: var(--primary-dark);
+      color: rgba(255,255,255,0.75);
+      font-family: 'Cinzel', serif;
+      font-size: 0.62rem; letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.85rem 1rem; text-align: left;
+    }
+    .booking-table tbody td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #f0f2f5;
+    }
+    .booking-table tbody tr:last-child td { border-bottom: none; }
+    .booking-table tbody tr:hover td { background: #f8fafc; }
+    .id-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 0.68rem; font-weight: 700;
+      color: var(--primary); letter-spacing: 0.06em;
+    }
+    .badge-status {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 50px; font-size: 0.6rem;
+      font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .badge-pending  { background: #fef3c7; color: #92400e; }
+    .badge-approved { background: #d1fae5; color: #065f46; }
+    .badge-rejected { background: #fee2e2; color: #991b1b; }
+    .badge-review   { background: #e0e7ff; color: #3730a3; }
+    .table-loading {
+      text-align: center; padding: 2rem;
+      color: var(--muted); font-size: 0.8rem;
+    }
+
+    /* ─── MESSAGE ─── */
+    #msg {
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      display: none;
+    }
+    #msg.show { display: block; }
+    #msg.error { background: #fee2e2; color: #991b1b; }
+    #msg.success { background: #d1fae5; color: #065f46; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #04122e;
+      border-top: 1px solid rgba(200,168,75,0.15);
+      padding: 2rem 3rem;
+      text-align: center;
+      font-size: 0.65rem; letter-spacing: 0.12em;
+      color: rgba(255,255,255,0.25);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 968px) {
+      .form-wrapper { grid-template-columns: 1fr; }
+      .minister-grid { grid-template-columns: repeat(2, 1fr); }
+      .navbar { padding: 0.75rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader" class="hidden">
+  <div class="spinner-border"></div>
+  <div class="loader-text">PROCESSING</div>
+</div>
+
+<!-- ─── NAVBAR ─── -->
+<nav class="navbar">
+  <div class="nav-brand" onclick="location.href='home.html'" style="cursor:pointer;" title="Back to dashboard">
+    <div class="nav-logo">✦</div>
+    <div class="nav-title">
+      ST. PETER'S BASILICA
+      <span>Priest Mass Booking Portal</span>
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="user-info">
+      <img id="p-img" class="user-avatar" src="" alt="profile">
+      <div class="user-name" id="p-name">User</div>
+    </div>
+    <button class="btn-nav-logout" onclick="logout()">LOGOUT</button>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<main class="container">
+
+  <!-- BOOKING FORM + CALENDAR -->
+  <section id="booking">
+    <h2 class="section-title">Reserve a Mass</h2>
+    <div class="divider"></div>
+
+    <div class="form-wrapper">
+
+      <!-- FORM -->
+      <div class="form-card">
+        <div class="form-title">Booking Details</div>
+
+        <form id="bookingForm" onsubmit="submitBooking(event)">
+
+          <div class="form-group">
+            <label for="f-org">Organization</label>
+            <input type="text" id="f-org" class="form-control" placeholder="e.g., Diocese of Rome">
+          </div>
+
+          <div class="form-group">
+            <label for="f-mass">Mass Type</label>
+            <select id="f-mass" class="form-select" required>
+              <option>Ordinary Mass</option>
+              <option>Pontifical Mass</option>
+              <option>Solemn High Mass</option>
+              <option>Requiem Mass</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="f-time">Date &amp; Time *</label>
+            <input type="datetime-local" id="f-time" class="form-control" required>
+          </div>
+
+          <div class="form-group">
+            <label>Ministers Required</label>
+            <div class="minister-grid">
+              <div class="minister-field">
+                <label class="minister-label">Cross</label>
+                <input type="number" id="f-cross" value="0" min="0">
+              </div>
+              <div class="minister-field">
+                <label class="minister-label">MC</label>
+                <input type="number" id="f-mc" value="0" min="0">
+              </div>
+              <div class="minister-field">
+                <label class="minister-label">Thurible</label>
+                <input type="number" id="f-thur" value="0" min="0">
+              </div>
+              <div class="minister-field">
+                <label class="minister-label">Candles</label>
+                <input type="number" id="f-cand" value="0" min="0">
+              </div>
+              <div class="minister-field">
+                <label class="minister-label">Altar Boy</label>
+                <input type="number" id="f-altar" value="0" min="0">
+              </div>
+              <div class="minister-field">
+                <label class="minister-label">Deacon</label>
+                <input type="number" id="f-deac" value="0" min="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="f-notes">Additional Notes</label>
+            <textarea id="f-notes" class="form-control" placeholder="Any special instructions or notes..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Mass Photo</label>
+            <div class="upload-box" id="upload-box" onclick="document.getElementById('f-photo').click()">
+              <div id="upload-placeholder">
+                <div class="upload-icon">📷</div>
+                <div class="upload-hint">Click to select a photo</div>
+                <div class="upload-hint-sub">PNG or JPG — max 5MB</div>
+              </div>
+              <img id="upload-preview" class="hidden" alt="preview">
+            </div>
+            <input type="file" id="f-photo" accept="image/png,image/jpeg,image/jpg" onchange="previewPhoto(event)">
+            <button type="button" class="btn-clear-photo hidden" id="btn-clear-photo" onclick="clearPhoto()">✕ Remove photo</button>
+          </div>
+
+          <button type="submit" class="btn-submit">CONFIRM BOOKING</button>
+          <div id="msg"></div>
+
+        </form>
+      </div>
+
+      <!-- CALENDAR -->
+      <div>
+        <div class="calendar-wrapper">
+          <div class="calendar-header">
+            <div class="calendar-header-title">Mass Calendar</div>
+            <div class="cal-nav">
+              <button class="cal-btn active" onclick="setCalView('dayGridMonth',this)">Month</button>
+              <button class="cal-btn" onclick="setCalView('timeGridWeek',this)">Week</button>
+            </div>
+          </div>
+          <div id="calendar"></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BOOKINGS TABLE -->
+  <section id="bookings">
+    <h2 class="section-title">All Mass Bookings</h2>
+    <div class="divider"></div>
+    <div class="table-wrap">
+      <table class="booking-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Date &amp; Time</th>
+            <th>Mass Type</th>
+            <th>Celebrant</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="booking-tbody">
+          <tr><td colspan="5" class="table-loading">Loading bookings...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  Ver. 1.2 · SPB-PMB Main System · St. Peter's Basilica Priest Mass Booking Portal
+</footer>
+
+<!-- FullCalendar -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+<!-- Supabase -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/register-mass.js"></script>
+</body>
+</html>
