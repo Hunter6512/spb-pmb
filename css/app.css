@@ -89,7 +89,15 @@ fieldset.ministers { border: 0; padding: 0; margin: 4px 0 18px; }
 .toggle-active { border: 0; background: none; padding: 0; }
 
 /* ─── Account ─── */
-.account-panel { max-width: 520px; }
+.account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 1000px; align-items: start; }
+.avatar-edit { display: flex; gap: 20px; align-items: center; }
+.avatar-edit__img { width: 112px; height: 112px; border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--line), 0 0 0 4px var(--lamp); background: var(--marble); }
+.avatar-edit__body p { margin: 0 0 14px; font-size: var(--t-sm); }
+.avatar-edit__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.avatar-edit__actions label.btn { cursor: pointer; }
+#avatar-file:focus-visible + .avatar-edit__actions label { outline: 2px solid var(--vespers); outline-offset: 2px; }
+@media (max-width: 860px) { .account-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .avatar-edit { flex-direction: column; text-align: center; } .avatar-edit__actions { justify-content: center; } }
 
 /* ─── Responsive ─── */
 @media (max-width: 960px) {

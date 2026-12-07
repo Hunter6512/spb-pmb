@@ -1,9 +1,103 @@
-/* account.html — change your own password */
+/* account.html — profile photo + change your own password */
 let me = null;
 
 function showMsg(text, type = 'error') {
   setNotice('pw-msg', text, type);
 }
+
+/* ─── Profile photo ─── */
+const AVATAR_SIZE = 256;
+
+function showAvatar(url) {
+  document.getElementById('avatar-preview').src = url || AVATAR_FALLBACK;
+  document.getElementById('avatar-remove').hidden = !url;
+  const navImg = document.getElementById('p-img');
+  if (navImg) navImg.src = url || AVATAR_FALLBACK;
+}
+
+/** ตัดเป็นสี่เหลี่ยมจัตุรัสตรงกลาง ย่อเหลือ 256px → JPEG (ไฟล์เล็ก, ไม่ติดข้อมูล EXIF/GPS) */
+function squareJpeg(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const src = URL.createObjectURL(file);
+    img.onload = () => {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = AVATAR_SIZE;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, AVATAR_SIZE, AVATAR_SIZE);
+      URL.revokeObjectURL(src);
+      canvas.toBlob(b => b ? resolve(b) : reject(new Error('encode')), 'image/jpeg', 0.88);
+    };
+    img.onerror = () => { URL.revokeObjectURL(src); reject(new Error('decode')); };
+    img.src = src;
+  });
+}
+
+/** ลบรูปเก่าในโฟลเดอร์ตัวเอง (เว้นไฟล์ keep) */
+async function cleanOldAvatars(keep) {
+  const { data } = await sb.storage.from('avatars').list(me.id);
+  const old = (data || []).map(f => me.id + '/' + f.name).filter(p => p !== keep);
+  if (old.length) await sb.storage.from('avatars').remove(old);
+}
+
+async function uploadAvatar(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return setNotice('avatar-msg', 'Choose a PNG, JPG or WebP image.');
+  if (file.size > 10 * 1024 * 1024) return setNotice('avatar-msg', 'That image is over 10 MB. Choose a smaller one.');
+
+  setNotice('avatar-msg', '');
+  document.getElementById('loader-text').textContent = 'Uploading your photo…';
+  toggleLoader(true);
+  try {
+    let blob;
+    try { blob = await squareJpeg(file); }
+    catch (_) { return setNotice('avatar-msg', 'That file could not be read as an image. Try another one.'); }
+
+    const path = me.id + '/' + Date.now() + '.jpg';
+    const { error: upErr } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg' });
+    if (upErr) throw upErr;
+
+    const { data: { publicUrl } } = sb.storage.from('avatars').getPublicUrl(path);
+    const { error } = await sb.rpc('set_my_avatar', { p_url: publicUrl });
+    if (error) throw error;
+
+    me.avatar_url = publicUrl;
+    showAvatar(publicUrl);
+    setNotice('avatar-msg', 'Photo updated.', 'success');
+    cleanOldAvatars(path).catch(e => console.warn('[Avatar cleanup]', e));
+  } catch (err) {
+    console.error('[Avatar Error]', err);
+    setNotice('avatar-msg', 'The photo could not be saved. Try again in a moment.');
+  } finally {
+    toggleLoader(false);
+  }
+}
+
+async function removeAvatar() {
+  setNotice('avatar-msg', '');
+  document.getElementById('loader-text').textContent = 'Removing your photo…';
+  toggleLoader(true);
+  try {
+    const { error } = await sb.rpc('set_my_avatar', { p_url: null });
+    if (error) throw error;
+    me.avatar_url = null;
+    showAvatar(null);
+    setNotice('avatar-msg', 'Photo removed. The default picture is back.', 'success');
+    cleanOldAvatars(null).catch(e => console.warn('[Avatar cleanup]', e));
+  } catch (err) {
+    console.error('[Avatar Error]', err);
+    setNotice('avatar-msg', 'The photo could not be removed. Try again in a moment.');
+  } finally {
+    toggleLoader(false);
+  }
+}
+
+/* ─── Password ─── */
 function setFormDisabled(disabled) {
   const btn = document.getElementById('pw-btn');
   btn.disabled = disabled;
@@ -22,6 +116,7 @@ async function changePassword(e) {
   if (next === current)              return showMsg('The new password is the same as the current one. Choose a different one.');
 
   showMsg('');
+  document.getElementById('loader-text').textContent = 'Changing your password…';
   toggleLoader(true);
   setFormDisabled(true);
 
@@ -56,4 +151,5 @@ document.addEventListener('DOMContentLoaded', async () => {
   fillUserNav(me);
   document.getElementById('acc-username').textContent = me.username;
   document.getElementById('acc-username-field').value = me.username;
+  showAvatar(me.avatar_url);
 });

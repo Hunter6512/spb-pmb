@@ -15,7 +15,7 @@
 
 <div id="loader" class="hidden" role="status">
   <div class="spinner"></div>
-  <span>Changing your password…</span>
+  <span id="loader-text">Saving…</span>
 </div>
 
 <header class="topbar">
@@ -49,7 +49,24 @@
     </div>
   </div>
 
-  <section class="panel account-panel" aria-labelledby="pw-title">
+  <div class="account-grid">
+  <section class="panel" aria-labelledby="photo-title">
+    <div class="panel__head"><h2 id="photo-title">Profile photo</h2></div>
+    <div class="avatar-edit">
+      <img id="avatar-preview" class="avatar-edit__img" src="" alt="Your profile photo">
+      <div class="avatar-edit__body">
+        <p class="muted">Shown next to your name in the top bar. PNG, JPG or WebP; it is cropped to a square.</p>
+        <input type="file" id="avatar-file" class="visually-hidden" accept="image/png,image/jpeg,image/webp" onchange="uploadAvatar(this)">
+        <div class="avatar-edit__actions">
+          <label for="avatar-file" class="btn btn--primary" id="avatar-btn">Choose a photo</label>
+          <button type="button" class="btn btn--ghost" id="avatar-remove" onclick="removeAvatar()" hidden>Remove photo</button>
+        </div>
+      </div>
+    </div>
+    <div id="avatar-msg" class="notice" role="status"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="pw-title">
     <div class="panel__head"><h2 id="pw-title">Change password</h2></div>
 
     <form id="passwordForm" onsubmit="changePassword(event)" novalidate>
@@ -85,6 +102,7 @@
       <div id="pw-msg" class="notice" role="status"></div>
     </form>
   </section>
+  </div>
 </main>
 
 <footer class="site-footer">
