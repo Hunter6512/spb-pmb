@@ -20,6 +20,13 @@ Static site (GitHub Pages, `main` branch root) + Supabase (Auth, Postgres with R
 - Storage: users write only inside their own `<uid>/` folder (`mass-photos`, `avatars`).
 - Username login maps to `<username lowercase>@spb-pmb.local`.
 
+## Debugging the live site
+- Probe Supabase read-only with the publishable key before guessing:
+  - `POST /rest/v1/rpc/<fn>` returning PGRST202 means the function was never created.
+  - `GET /storage/v1/object/public/<bucket>/x` returning "Bucket not found" means the bucket is missing.
+  - Either one usually means the owner has not run a `00N_*.sql` snippet yet.
+- When server setup is missing, the error message must say so. A generic "Try again" leaves the owner stuck.
+
 ## Design: "Vespers"
 - Palette (St. Peter's at dusk): Marble `#F6F5F9`, Tiber Night `#1E2235`, Vespers `#4B3A78`, Lamplight `#D9A441`, Rose `#B4506C`.
 - Status colours: Pending violet, On review rose, Approved green, Rejected red.
