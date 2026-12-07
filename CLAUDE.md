@@ -42,3 +42,11 @@ Static site (GitHub Pages, `main` branch root) + Supabase (Auth, Postgres with R
 - Screenshot desktop and ~477px mobile.
 - Commit, push, then confirm the Pages build finished and the URLs return 200.
 - In the summary, tell the owner (Thai) which SQL they must run.
+
+## When a round of work is done
+End with a project recap in Thai:
+- current state and where it lives
+- what changed
+- what was and wasn't tested live
+- a checklist of what the owner still has to do
+- ideas not built yet
