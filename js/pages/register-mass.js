@@ -9,14 +9,14 @@ function showMsg(text, type = 'error') {
 function renderBookings(data) {
   const tbody = document.getElementById('booking-tbody');
   if (!data.length) {
-    tbody.innerHTML = emptyRow(4, 'No Masses have been booked yet.');
+    tbody.innerHTML = emptyRow(4, t('No Masses have been booked yet.'));
     return;
   }
   tbody.innerHTML = data.slice(0, 8).map(item => `
     <tr>
       <td class="when">${esc(fmtDateTime(item.scheduled_time))}</td>
-      <td>${esc(item.mass_type || '—')}</td>
-      <td>${esc(item.celebrant || '—')}</td>
+      <td>${esc(t(item.mass_type || '—'))}</td>
+      <td>${esc(celebrantName(item) || '—')}</td>
       <td>${statusTag(item.status)}</td>
     </tr>`).join('');
 }
@@ -29,7 +29,7 @@ async function loadData() {
   } catch (e) {
     console.error(e);
     document.getElementById('booking-tbody').innerHTML =
-      emptyRow(4, 'Bookings could not be loaded. Refresh the page to try again.', true);
+      emptyRow(4, t('Bookings could not be loaded. Refresh the page to try again.'), true);
     initCalendar([], 500);
   }
 }
@@ -39,12 +39,12 @@ function previewPhoto(event) {
   const file = event.target.files[0];
   if (!file) return;
   if (!/^image\/(png|jpeg)$/.test(file.type)) {
-    showMsg('Choose a PNG or JPG photo.');
+    showMsg(t('Choose a PNG or JPG photo.'));
     clearPhoto();
     return;
   }
   if (file.size > MAX_PHOTO_BYTES) {
-    showMsg('That photo is larger than 5 MB. Choose a smaller one.');
+    showMsg(t('That photo is larger than 5 MB. Choose a smaller one.'));
     clearPhoto();
     return;
   }
@@ -76,9 +76,9 @@ async function submitBooking(e) {
   e.preventDefault();
 
   const timeVal = document.getElementById('f-time').value;
-  if (!timeVal) return showMsg('Choose the date and time of the Mass.');
+  if (!timeVal) return showMsg(t('Choose the date and time of the Mass.'));
   const scheduled = new Date(timeVal);   // datetime-local = เวลาเครื่องผู้ใช้
-  if (isNaN(scheduled)) return showMsg('That date and time is not valid.');
+  if (isNaN(scheduled)) return showMsg(t('That date and time is not valid.'));
 
   const int = id => Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
   const photoFile = document.getElementById('f-photo').files[0];
@@ -103,13 +103,13 @@ async function submitBooking(e) {
     }).select('id').single();
     if (error) throw error;
 
-    showMsg('Booking request sent. Your booking number is ' + data.id + '. Track it on your dashboard.', 'success');
+    showMsg(t('Booking request sent. Your booking number is {id}. Track it on your dashboard.', { id: data.id }), 'success');
     document.getElementById('bookingForm').reset();
     clearPhoto();
     loadData();
   } catch (err) {
     console.error('[Submit Error]', err);
-    showMsg('The booking was not sent: ' + (err.message || 'try again.'));
+    showMsg(t('The booking was not sent') + ': ' + (err.message || err));
   } finally {
     toggleLoader(false);
   }

@@ -7,7 +7,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Alegreya:wght@400;500&family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -58,10 +58,10 @@
           <div class="field field--full">
             <label for="f-mass">Form of the Mass</label>
             <select class="input" id="f-mass" required>
-              <option>Ordinary Mass</option>
-              <option>Pontifical Mass</option>
-              <option>Solemn High Mass</option>
-              <option>Requiem Mass</option>
+              <option value="Ordinary Mass">Ordinary Mass</option>
+              <option value="Pontifical Mass">Pontifical Mass</option>
+              <option value="Solemn High Mass">Solemn High Mass</option>
+              <option value="Requiem Mass">Requiem Mass</option>
             </select>
           </div>
 
@@ -151,6 +151,7 @@
   </div>
 </footer>
 
+<script src="js/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>

@@ -10,17 +10,17 @@ function renderNextMass(data) {
 
   if (!next) {
     box.innerHTML = `
-      <p class="arch__empty">No approved Mass is on the calendar yet.</p>
-      <a href="login.html">Book the next one</a>`;
+      <p class="arch__empty">${esc(t('No approved Mass is on the calendar yet.'))}</p>
+      <a href="login.html">${esc(t('Book the next one'))}</a>`;
     return;
   }
-  const when = new Date(next.scheduled_time).toLocaleString('en-GB', {
+  const when = new Date(next.scheduled_time).toLocaleString(DATE_LOCALE, {
     weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'
   });
   box.innerHTML = `
-    <p class="arch__type">${esc(next.mass_type)}</p>
+    <p class="arch__type">${esc(t(next.mass_type))}</p>
     <p class="arch__when"><time datetime="${esc(next.scheduled_time)}">${esc(when)}</time></p>
-    <p class="arch__who">${next.celebrant ? 'Celebrated by ' + esc(next.celebrant) : ''}</p>`;
+    <p class="arch__who">${next.celebrant ? esc(t('Celebrated by {name}', { name: celebrantName(next) })) : ''}</p>`;
 }
 
 /** ประโยคสรุปข้างปฏิทิน */
@@ -28,24 +28,23 @@ function renderSummary(data) {
   const approved  = data.filter(d => d.status === 'Approved').length;
   const waiting   = data.filter(d => d.status === 'Pending' || d.status === 'On Review').length;
   const priests   = new Set(data.map(d => d.celebrant_roblox).filter(Boolean)).size;
-  const plural    = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   document.getElementById('schedule-summary').innerHTML = data.length
-    ? `<strong>${plural(approved, 'Mass', 'Masses')}</strong> approved and <strong>${waiting}</strong> awaiting review, booked by ${plural(priests, 'celebrant', 'celebrants')}.`
-    : 'Nothing has been booked yet.';
+    ? t('Approved Masses: {a}. Awaiting review: {w}. Celebrants: {c}.', { a: `<strong>${approved}</strong>`, w: `<strong>${waiting}</strong>`, c: `<strong>${priests}</strong>` })
+    : t('No Masses have been booked yet.');
 }
 
 function renderBookings(data) {
   const tbody = document.getElementById('booking-tbody');
   if (!data.length) {
-    tbody.innerHTML = emptyRow(5, 'No Masses have been booked yet.');
+    tbody.innerHTML = emptyRow(5, t('No Masses have been booked yet.'));
     return;
   }
   tbody.innerHTML = data.map(item => `
     <tr>
       <td class="id">${esc(item.id)}</td>
       <td class="when">${esc(fmtDateTime(item.scheduled_time))}</td>
-      <td>${esc(item.mass_type || '—')}</td>
-      <td>${esc(item.celebrant || '—')}</td>
+      <td>${esc(t(item.mass_type || '—'))}</td>
+      <td>${esc(celebrantName(item) || '—')}</td>
       <td>${statusTag(item.status)}</td>
     </tr>`).join('');
 }
@@ -59,9 +58,9 @@ async function loadPublicData() {
     initCalendar(toCalendarEvents(data), 560);
   } catch (e) {
     console.error(e);
-    document.getElementById('next-mass').innerHTML = '<p class="arch__empty">The schedule could not be loaded.</p>';
-    document.getElementById('schedule-summary').textContent = 'The schedule could not be loaded. Refresh the page to try again.';
-    document.getElementById('booking-tbody').innerHTML = emptyRow(5, 'Records could not be loaded. Refresh the page to try again.', true);
+    document.getElementById('next-mass').innerHTML = `<p class="arch__empty">${esc(t('The schedule could not be loaded. Refresh the page to try again.'))}</p>`;
+    document.getElementById('schedule-summary').textContent = t('The schedule could not be loaded. Refresh the page to try again.');
+    document.getElementById('booking-tbody').innerHTML = emptyRow(5, t('Bookings could not be loaded. Refresh the page to try again.'), true);
     initCalendar([], 560);
   }
 }

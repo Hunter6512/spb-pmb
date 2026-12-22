@@ -23,6 +23,7 @@
 .hero__links a { color: rgba(255,255,255,.82); text-decoration: none; font-weight: 500; }
 .hero__links a:hover { color: #fff; text-decoration: underline; }
 .hero__nav .btn { min-height: 38px; }
+.hero__nav .lang { min-height: 38px; margin-left: auto; }
 
 .hero__body {
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: end; gap: 48px;
@@ -121,6 +122,9 @@
 }
 @media (max-width: 560px) {
   .hero { background-position: 64% 30%; }
+  .hero__nav { flex-wrap: wrap; gap: 10px 16px; }
+  .hero__nav .brand { width: 100%; }
+  .hero__nav .lang { margin-left: 0; }
   .arch { --arch-w: 300px; padding-inline: 24px; }
   .schedule__aside { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }

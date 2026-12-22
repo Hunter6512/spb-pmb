@@ -47,16 +47,16 @@ async function uploadAvatar(input) {
   const file = input.files[0];
   input.value = '';
   if (!file) return;
-  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return setNotice('avatar-msg', 'Choose a PNG, JPG or WebP image.');
-  if (file.size > 10 * 1024 * 1024) return setNotice('avatar-msg', 'That image is over 10 MB. Choose a smaller one.');
+  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return setNotice('avatar-msg', t('Choose a PNG, JPG or WebP image.'));
+  if (file.size > 10 * 1024 * 1024) return setNotice('avatar-msg', t('That image is over 10 MB. Choose a smaller one.'));
 
   setNotice('avatar-msg', '');
-  document.getElementById('loader-text').textContent = 'Uploading your photo…';
+  document.getElementById('loader-text').textContent = t('Uploading your photo…');
   toggleLoader(true);
   try {
     let blob;
     try { blob = await squareJpeg(file); }
-    catch (_) { return setNotice('avatar-msg', 'That file could not be read as an image. Try another one.'); }
+    catch (_) { return setNotice('avatar-msg', t('That file could not be read as an image. Try another one.')); }
 
     const path = me.id + '/' + Date.now() + '.jpg';
     const { error: upErr } = await sb.storage.from('avatars').upload(path, blob, { contentType: 'image/jpeg' });
@@ -68,14 +68,14 @@ async function uploadAvatar(input) {
 
     me.avatar_url = publicUrl;
     showAvatar(publicUrl);
-    setNotice('avatar-msg', 'Photo updated.', 'success');
+    setNotice('avatar-msg', t('Photo updated.'), 'success');
     cleanOldAvatars(path).catch(e => console.warn('[Avatar cleanup]', e));
   } catch (err) {
     console.error('[Avatar Error]', err);
     const notSetUp = /bucket not found|PGRST202|could not find the function/i.test((err && (err.message + ' ' + err.code)) || '');
     setNotice('avatar-msg', notSetUp
-      ? 'Profile photos are not set up on the server yet. An administrator needs to run supabase/002_avatars.sql in Supabase.'
-      : 'The photo could not be saved. Try again in a moment.');
+      ? t('Profile photos are not set up on the server yet. An administrator needs to run supabase/002_avatars.sql in Supabase.')
+      : t('The photo could not be saved. Try again in a moment.'));
   } finally {
     toggleLoader(false);
   }
@@ -83,18 +83,18 @@ async function uploadAvatar(input) {
 
 async function removeAvatar() {
   setNotice('avatar-msg', '');
-  document.getElementById('loader-text').textContent = 'Removing your photo…';
+  document.getElementById('loader-text').textContent = t('Removing your photo…');
   toggleLoader(true);
   try {
     const { error } = await sb.rpc('set_my_avatar', { p_url: null });
     if (error) throw error;
     me.avatar_url = null;
     showAvatar(null);
-    setNotice('avatar-msg', 'Photo removed. The default picture is back.', 'success');
+    setNotice('avatar-msg', t('Photo removed. The default picture is back.'), 'success');
     cleanOldAvatars(null).catch(e => console.warn('[Avatar cleanup]', e));
   } catch (err) {
     console.error('[Avatar Error]', err);
-    setNotice('avatar-msg', 'The photo could not be removed. Try again in a moment.');
+    setNotice('avatar-msg', t('The photo could not be removed. Try again in a moment.'));
   } finally {
     toggleLoader(false);
   }
@@ -104,7 +104,7 @@ async function removeAvatar() {
 function setFormDisabled(disabled) {
   const btn = document.getElementById('pw-btn');
   btn.disabled = disabled;
-  btn.textContent = disabled ? 'Changing…' : 'Change password';
+  btn.textContent = disabled ? t('Changing…') : t('Change password');
 }
 
 async function changePassword(e) {
@@ -113,13 +113,13 @@ async function changePassword(e) {
   const next    = document.getElementById('pw-new').value;
   const confirm = document.getElementById('pw-confirm').value;
 
-  if (!current || !next || !confirm) return showMsg('Fill in all three password fields.');
-  if (next.length < 6)               return showMsg('Use a new password of at least 6 characters.');
-  if (next !== confirm)              return showMsg('The two new passwords are different. Type them again.');
-  if (next === current)              return showMsg('The new password is the same as the current one. Choose a different one.');
+  if (!current || !next || !confirm) return showMsg(t('Fill in all three password fields.'));
+  if (next.length < 6)               return showMsg(t('Use a new password of at least 6 characters.'));
+  if (next !== confirm)              return showMsg(t('The two new passwords are different. Type them again.'));
+  if (next === current)              return showMsg(t('The new password is the same as the current one. Choose a different one.'));
 
   showMsg('');
-  document.getElementById('loader-text').textContent = 'Changing your password…';
+  document.getElementById('loader-text').textContent = t('Changing your password…');
   toggleLoader(true);
   setFormDisabled(true);
 
@@ -130,7 +130,7 @@ async function changePassword(e) {
       password: current
     });
     if (authErr) {
-      return showMsg(authErr.status === 400 ? 'Your current password is not right.' : authErr.message);
+      return showMsg(authErr.status === 400 ? t('Your current password is not right.') : authErr.message);
     }
 
     const { error } = await sb.auth.updateUser({ password: next });
@@ -138,10 +138,10 @@ async function changePassword(e) {
 
     document.getElementById('passwordForm').reset();
     checkStrength('');
-    showMsg('Password changed. Use the new one next time you log in.', 'success');
+    showMsg(t('Password changed. Use the new one next time you log in.'), 'success');
   } catch (err) {
     console.error('[Password Error]', err);
-    showMsg('The server could not be reached. Check your connection and try again.');
+    showMsg(t('The server could not be reached. Check your connection and try again.'));
   } finally {
     toggleLoader(false);
     setFormDisabled(false);

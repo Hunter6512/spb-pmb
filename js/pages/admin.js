@@ -18,7 +18,7 @@ async function withLoader(fn, failText) {
     await fn();
   } catch (err) {
     console.error(err);
-    alert(failText + ': ' + (err.message || err));
+    alert(t(failText) + ': ' + (err.message || err));
   } finally {
     toggleLoader(false);
   }
@@ -38,13 +38,13 @@ async function submitAnnouncement(e) {
       active:  document.getElementById('ann-active').checked
     });
     if (error) throw error;
-    setNotice(msg, 'Announcement published.', 'success');
+    setNotice(msg, t('Announcement published.'), 'success');
     document.getElementById('announceForm').reset();
     document.getElementById('ann-date').valueAsDate = new Date();
     loadAnnouncements();
   } catch (err) {
     console.error(err);
-    setNotice(msg, 'The announcement was not published: ' + (err.message || err), 'error');
+    setNotice(msg, t('The announcement was not published') + ': ' + (err.message || err), 'error');
   } finally {
     toggleLoader(false);
   }
@@ -55,30 +55,30 @@ async function loadAnnouncements() {
   try {
     const data = await fetchAnnouncements({ activeOnly: false });
     if (!data.length) {
-      tbody.innerHTML = emptyRow(5, 'No announcements yet. Write the first one with the form.');
+      tbody.innerHTML = emptyRow(5, t('No announcements yet. Write the first one with the form.'));
       return;
     }
     tbody.innerHTML = data.map(a => `
       <tr>
         <td><strong>${esc(a.title)}</strong></td>
-        <td><span class="tag">${esc(a.tag)}</span></td>
+        <td><span class="tag">${esc(t(a.tag))}</span></td>
         <td class="when">${esc(fmtDate(a.date))}</td>
         <td>
           <button class="toggle-active" type="button" data-action="toggle-ann" data-id="${esc(a.id)}" data-active="${a.active}"
-                  title="${a.active ? 'Hide from the public' : 'Show to the public'}">
-            ${a.active ? '<span class="status status--approved">Published</span>' : '<span class="status status--pending">Hidden</span>'}
+                  title="${esc(t(a.active ? 'Hide from the public' : 'Show to the public'))}">
+            ${a.active ? `<span class="status status--approved">${esc(t('Published'))}</span>` : `<span class="status status--pending">${esc(t('Hidden'))}</span>`}
           </button>
         </td>
-        <td><button class="btn btn--danger btn--sm" type="button" data-action="delete-ann" data-id="${esc(a.id)}">Delete</button></td>
+        <td><button class="btn btn--danger btn--sm" type="button" data-action="delete-ann" data-id="${esc(a.id)}">${esc(t('Delete'))}</button></td>
       </tr>`).join('');
   } catch (err) {
     console.error(err);
-    tbody.innerHTML = emptyRow(5, 'Announcements could not be loaded. Refresh the page to try again.', true);
+    tbody.innerHTML = emptyRow(5, t('Announcements could not be loaded. Refresh the page to try again.'), true);
   }
 }
 
 function deleteAnnouncement(id) {
-  if (!confirm('Delete this announcement? This cannot be undone.')) return;
+  if (!confirm(t('Delete this announcement? This cannot be undone.'))) return;
   withLoader(async () => {
     const { error } = await sb.from('announcements').delete().eq('id', id);
     if (error) throw error;
@@ -101,49 +101,50 @@ async function loadBookings() {
     const { data, error } = await sb.from('bookings').select('*').order('created_at', { ascending: false });
     if (error) throw error;
     if (!data.length) {
-      tbody.innerHTML = emptyRow(7, 'No bookings yet.');
+      tbody.innerHTML = emptyRow(7, t('No bookings yet.'));
       return;
     }
     tbody.innerHTML = data.map(item => {
       const opts = ADMIN_STATUSES
-        .map(s => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${s === 'On Review' ? 'On review' : s}</option>`).join('');
-      const celebrant = [item.celebrant_title, item.celebrant_roblox].filter(Boolean).join(' ') || '—';
+        .map(s => `<option value="${s}" ${item.status === s ? 'selected' : ''}>${esc(statusName(s))}</option>`).join('');
+      const celebrant = celebrantName(item) || '—';
       const ministers = [
-        ['cross bearer', item.cross_bearer], ['MC', item.mc_count], ['thurifer', item.thurifer_count],
-        ['candle bearer', item.candle_bearers], ['server', item.altar_boys], ['deacon', item.deacons]
-      ].filter(([, n]) => n > 0).map(([label, n]) => `${n} ${label}${n === 1 ? '' : 's'}`).join(', ');
+        ['Cross bearers', item.cross_bearer], ['Masters of ceremonies', item.mc_count], ['Thurifers', item.thurifer_count],
+        ['Candle bearers', item.candle_bearers], ['Altar servers', item.altar_boys], ['Deacons', item.deacons]
+      ].filter(([, n]) => n > 0).map(([label, n]) => `${t(label)}: ${n}`).join(' · ');
       const meta = [
         item.organization ? esc(item.organization) : '',
         ministers ? esc(ministers) : '',
         item.notes ? `“${esc(item.notes)}”` : '',
-        item.photo_url ? `<a href="${esc(item.photo_url)}" target="_blank" rel="noopener">View photo</a>` : ''
+        item.photo_url ? `<a href="${esc(item.photo_url)}" target="_blank" rel="noopener">${esc(t('View photo'))}</a>` : ''
       ].filter(Boolean).map(x => `<div>${x}</div>`).join('');
       return `
         <tr>
           <td class="id">${esc(item.id)}</td>
           <td class="when">${esc(fmtDateTime(item.scheduled_time))}</td>
-          <td>${esc(item.mass_type)}${meta ? `<div class="booking-meta">${meta}</div>` : ''}</td>
+          <td>${esc(t(item.mass_type))}${meta ? `<div class="booking-meta">${meta}</div>` : ''}</td>
           <td>${esc(celebrant)}</td>
           <td>${statusTag(item.status)}</td>
           <td>
             <div class="controls">
-              <label class="visually-hidden" for="st-${esc(item.id)}">New status</label>
+              <label class="visually-hidden" for="st-${esc(item.id)}">${esc(t('New status'))}</label>
               <select class="input input--sm js-status" id="st-${esc(item.id)}">${opts}</select>
-              <label class="visually-hidden" for="nt-${esc(item.id)}">Note to the celebrant</label>
-              <textarea class="input input--sm js-note" id="nt-${esc(item.id)}" rows="2" placeholder="Note to the celebrant">${esc(item.admin_note || '')}</textarea>
+              <label class="visually-hidden" for="nt-${esc(item.id)}">${esc(t('Note to the celebrant'))}</label>
+              <textarea class="input input--sm js-note" id="nt-${esc(item.id)}" rows="2" placeholder="${esc(t('Note to the celebrant'))}">${esc(item.admin_note || '')}</textarea>
             </div>
           </td>
           <td>
             <div class="actions">
-              <button class="btn btn--primary btn--sm" type="button" data-action="save-booking" data-id="${esc(item.id)}">Save</button>
-              <a class="btn btn--ghost btn--sm" href="document.html?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener" aria-label="Open the document for ${esc(item.id)}">Document</a>
+              <button class="btn btn--primary btn--sm" type="button" data-action="save-booking" data-id="${esc(item.id)}">${esc(t('Save'))}</button>
+              <a class="btn btn--ghost btn--sm" href="document.html?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener" aria-label="${esc(t('Open the document for {id}', { id: item.id }))}">${esc(t('Document'))}</a>
+              <button class="btn btn--danger btn--sm" type="button" data-action="delete-booking" data-id="${esc(item.id)}" aria-label="${esc(t('Delete booking {id}', { id: item.id }))}">${esc(t('Delete'))}</button>
             </div>
           </td>
         </tr>`;
     }).join('');
   } catch (err) {
     console.error(err);
-    tbody.innerHTML = emptyRow(7, 'Bookings could not be loaded. Refresh the page to try again.', true);
+    tbody.innerHTML = emptyRow(7, t('Bookings could not be loaded. Refresh the page to try again.'), true);
   }
 }
 
@@ -155,6 +156,17 @@ function saveBookingStatus(id, row) {
     if (error) throw error;
     loadBookings();
   }, 'The booking was not saved');
+}
+
+function deleteBooking(id) {
+  if (!confirm(id + '\n' + t("Delete this booking? It also disappears from the celebrant's dashboard and the public schedule. This cannot be undone."))) return;
+  withLoader(async () => {
+    // RLS ไม่อนุญาต = ลบ 0 แถวโดยไม่มี error จึงต้องนับแถวที่ลบได้จริง
+    const { data, error } = await sb.from('bookings').delete().eq('id', id).select('id');
+    if (error) throw error;
+    loadBookings();
+    if (!data.length) throw new Error(t('It was already deleted, or you may not delete it.'));
+  }, 'The booking was not deleted');
 }
 
 /* ─── NEW MEMBERS ─── */
@@ -174,7 +186,7 @@ async function loadPendingRegistrations() {
     if (error) throw error;
     setPendingCount(data.length);
     if (!data.length) {
-      tbody.innerHTML = emptyRow(4, 'No one is waiting for approval.');
+      tbody.innerHTML = emptyRow(4, t('No one is waiting for approval.'));
       return;
     }
     tbody.innerHTML = data.map(r => `
@@ -184,25 +196,24 @@ async function loadPendingRegistrations() {
         <td class="when">${esc(fmtDateTime(r.created_at))}</td>
         <td>
           <div class="actions">
-            <button class="btn btn--approve btn--sm" type="button" data-action="approve" data-id="${esc(r.id)}" data-name="${esc(r.username)}">Approve</button>
-            <button class="btn btn--danger btn--sm"  type="button" data-action="reject"  data-id="${esc(r.id)}" data-name="${esc(r.username)}">Decline</button>
+            <button class="btn btn--approve btn--sm" type="button" data-action="approve" data-id="${esc(r.id)}" data-name="${esc(r.username)}">${esc(t('Approve'))}</button>
+            <button class="btn btn--danger btn--sm"  type="button" data-action="reject"  data-id="${esc(r.id)}" data-name="${esc(r.username)}">${esc(t('Decline'))}</button>
           </div>
         </td>
       </tr>`).join('');
   } catch (err) {
     console.error(err);
-    tbody.innerHTML = emptyRow(4, 'Requests could not be loaded. Refresh the page to try again.', true);
+    tbody.innerHTML = emptyRow(4, t('Requests could not be loaded. Refresh the page to try again.'), true);
   }
 }
 
 function setRegistrationStatus(id, username, status) {
-  const verb = status === 'approved' ? 'Approve' : 'Decline';
-  if (!confirm(`${verb} ${username}?`)) return;
+  if (!confirm(t(status === 'approved' ? 'Approve {name}?' : 'Decline {name}?', { name: username }))) return;
   withLoader(async () => {
     const { error } = await sb.from('profiles').update({ status: status }).eq('id', id);
     if (error) throw error;
     loadPendingRegistrations();
-  }, `${username} was not ${status === 'approved' ? 'approved' : 'declined'}`);
+  }, 'The account was not updated');
 }
 
 /* ─── ปุ่มในตาราง (event delegation — ไม่ฝังข้อมูลผู้ใช้ลง onclick) ─── */
@@ -214,6 +225,7 @@ document.addEventListener('click', e => {
     case 'delete-ann':   deleteAnnouncement(id); break;
     case 'toggle-ann':   toggleAnnouncement(id, btn.dataset.active === 'true'); break;
     case 'save-booking': saveBookingStatus(id, btn.closest('tr')); break;
+    case 'delete-booking': deleteBooking(id); break;
     case 'approve':      setRegistrationStatus(id, btn.dataset.name, 'approved'); break;
     case 'reject':       setRegistrationStatus(id, btn.dataset.name, 'rejected'); break;
   }

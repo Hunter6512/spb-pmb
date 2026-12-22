@@ -13,6 +13,11 @@ Static site (GitHub Pages, `main` branch root) + Supabase (Auth, Postgres with R
 - No inline `<style>` and no `style=""` attributes.
 - `js/config.js` holds only the Project URL and the publishable key. Never put the service_role/secret key or the DB password anywhere.
 
+## Languages
+- `js/i18n.js` loads first on every page. English text is the key: `t('Text {name}', { name })`; HTML text and attributes are translated automatically. Every new visible string needs a row with all 6 languages (en, th, it, vi, hr, es).
+- The database keeps English values (status, mass type, title, tag); translate only when showing them (`statusName()`, `celebrantName()`, `t()`). Translated `<option>`s need an explicit English `value`.
+- Dates use `DATE_LOCALE` (Thai with Gregorian years).
+
 ## Database rules
 - `supabase/schema.sql` is the full schema and must stay re-runnable (`if not exists`, `drop policy if exists`, `create or replace`).
 - For a project that already exists, also add a numbered snippet (`supabase/00N_*.sql`) that the owner pastes into the SQL Editor.

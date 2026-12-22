@@ -7,7 +7,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&family=Alegreya:wght@400;500&family=Noto+Sans+Thai:wght@400;500;700&family=Noto+Serif+Thai&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -101,7 +101,7 @@
             <div class="field">
               <label for="ann-tag">Tag</label>
               <input class="input" type="text" id="ann-tag" value="Notice" list="ann-tags" required>
-              <datalist id="ann-tags"><option>Notice</option><option>Schedule change</option><option>Feast</option><option>Urgent</option></datalist>
+              <datalist id="ann-tags"><option value="Notice"></option><option value="Schedule change"></option><option value="Feast"></option><option value="Urgent"></option></datalist>
             </div>
             <div class="field">
               <label for="ann-date">Date</label>
@@ -137,6 +137,7 @@
   </div>
 </footer>
 
+<script src="js/i18n.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>

@@ -23,7 +23,19 @@ const STATUS_COLOR = {
 /** <span class="status ..."> สำหรับใส่ในตาราง */
 function statusTag(status) {
   const s = status || 'Pending';
-  return `<span class="status ${STATUS_CLASS[s] || 'status--pending'}">${esc(s === 'On Review' ? 'On review' : s)}</span>`;
+  return `<span class="status ${STATUS_CLASS[s] || 'status--pending'}">${esc(statusName(s))}</span>`;
+}
+
+/* ค่าในฐานข้อมูลเป็นอังกฤษเสมอ — แปลเฉพาะตอนแสดง */
+function statusName(status) {
+  return t(status === 'On Review' ? 'On review' : status);
+}
+
+/** "ตำแหน่ง ชื่อ" ของผู้ประกอบพิธี (แถวจาก bookings หรือ bookings_public) */
+function celebrantName(b) {
+  const name = b.celebrant_roblox || '';
+  const title = b.celebrant_title || (b.celebrant || '').slice(0, -name.length || undefined).trim();
+  return [title && t(title), name].filter(Boolean).join(' ');
 }
 
 /** แถวว่าง / แถว error ในตาราง */
@@ -58,7 +70,7 @@ function fmtDateTime(iso) {
 function fmtDate(dateStr) {
   if (!dateStr) return '';
   const d = new Date(dateStr + (dateStr.length === 10 ? 'T00:00:00' : ''));
-  return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  return isNaN(d) ? '' : d.toLocaleDateString(DATE_LOCALE, { day: '2-digit', month: 'short', year: 'numeric' });
 }
 
 function toggleLoader(show) {
@@ -71,7 +83,7 @@ function togglePw(id, btn) {
   const inp = document.getElementById(id);
   const show = inp.type === 'password';
   inp.type = show ? 'text' : 'password';
-  if (btn) btn.textContent = show ? 'Hide' : 'Show';
+  if (btn) btn.textContent = t(show ? 'Hide' : 'Show');
 }
 
 /** แถบความแข็งแรงของรหัสผ่าน (#strength-fill, #strength-text) */
@@ -82,7 +94,7 @@ function checkStrength(pwd) {
   if (pwd.length >= 6 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd) && /[^A-Za-z0-9]/.test(pwd)) level = 3;
   const labels = ['At least 6 characters.', 'Weak. A longer password is harder to guess.', 'Good.', 'Strong.'];
   document.getElementById('strength-fill').dataset.level = pwd ? level : 0;
-  document.getElementById('strength-text').textContent = pwd ? labels[level] : labels[0];
+  document.getElementById('strength-text').textContent = t(pwd ? labels[level] : labels[0]);
 }
 
 /** อ่าน profile ของผู้ที่ล็อกอินอยู่ (null = ยังไม่ล็อกอิน) */
@@ -108,7 +120,7 @@ async function requireAuth({ admin = false } = {}) {
     return null;
   }
   if (admin && profile.role !== 'admin') {
-    alert('Admin access required.');
+    alert(t('Only administrators can open this page.'));
     window.location.href = 'home.html';
     return null;
   }
@@ -116,7 +128,7 @@ async function requireAuth({ admin = false } = {}) {
 }
 
 async function logout() {
-  if (!confirm('Are you sure you want to logout?')) return;
+  if (!confirm(t('Log out of your account?'))) return;
   await sb.auth.signOut();
   window.location.href = 'index.html';
 }
@@ -127,7 +139,7 @@ function fillUserNav(profile) {
   const title = document.getElementById('p-title');
   const img   = document.getElementById('p-img');
   if (name)  name.textContent  = profile.display_name || profile.username;
-  if (title) title.textContent = profile.title || profile.role;
+  if (title) title.textContent = t(profile.title || profile.role);
   if (img)   img.src           = profile.avatar_url || AVATAR_FALLBACK;
   // ลิงก์ Administration เห็นเฉพาะแอดมิน (สิทธิ์จริงคุมด้วย RLS)
   document.querySelectorAll('[data-admin-only]').forEach(el => { el.hidden = profile.role !== 'admin'; });
@@ -149,6 +161,12 @@ function initCalendar(events, height = 480) {
   if (cal) cal.destroy();
   cal = new FullCalendar.Calendar(el, {
     height: height,
+    locale: DATE_LOCALE,
+    buttonText: { today: t('Today') },
+    buttonHints: { prev: t('Previous'), next: t('Next'), today: t('Today') },
+    allDayText: t('All day'),
+    noEventsText: t('No Masses in this period.'),
+    moreLinkText: n => t('+{n} more', { n }),
     initialView: 'dayGridMonth',
     eventDisplay: 'block',
     displayEventTime: true,
@@ -156,7 +174,7 @@ function initCalendar(events, height = 480) {
     headerToolbar: { left: 'prev,next today', center: 'title', right: '' },
     events: events || [],
     eventClick: info => {
-      alert(`📋 ${info.event.title}\n🕐 ${info.event.start.toLocaleString()}`);
+      alert(`📋 ${info.event.title}\n🕐 ${info.event.start.toLocaleString(DATE_LOCALE, { dateStyle: 'long', timeStyle: 'short' })}`);
     }
   });
   cal.render();
@@ -173,7 +191,7 @@ function toCalendarEvents(rows) {
     .filter(r => r.scheduled_time)
     .map(r => ({
       id:              r.id,
-      title:           `${r.mass_type || 'Mass'} — ${r.celebrant || '-'}`,
+      title:           `${t(r.mass_type || 'Mass')} — ${celebrantName(r) || '-'}`,
       start:           r.scheduled_time,
       backgroundColor: STATUS_COLOR[r.status] || '#0d47a1',
       borderColor:     STATUS_COLOR[r.status] || '#0d47a1'
@@ -205,14 +223,14 @@ async function fetchAnnouncements({ activeOnly = true } = {}) {
 function renderAnnouncements(listId, data) {
   const list = document.getElementById(listId);
   if (!data.length) {
-    list.innerHTML = '<p class="empty">No announcements right now.</p>';
+    list.innerHTML = `<p class="empty">${esc(t('No announcements right now.'))}</p>`;
     return;
   }
   list.innerHTML = data.map(a => `
     <article class="notice-item">
       <time class="notice-item__date" datetime="${esc(a.date)}">${esc(fmtDate(a.date))}</time>
       <div>
-        <h3 class="notice-item__title">${esc(a.title || 'Untitled')} <span class="tag">${esc(a.tag || 'Notice')}</span></h3>
+        <h3 class="notice-item__title">${esc(a.title || t('Untitled'))} <span class="tag">${esc(t(a.tag || 'Notice'))}</span></h3>
         <p class="notice-item__body">${esc(a.content)}</p>
       </div>
     </article>`).join('');
@@ -220,5 +238,5 @@ function renderAnnouncements(listId, data) {
 
 function showAnnouncementsError(listId) {
   document.getElementById(listId).innerHTML =
-    '<p class="empty">Announcements could not be loaded. Refresh the page to try again.</p>';
+    `<p class="empty">${esc(t('Announcements could not be loaded. Refresh the page to try again.'))}</p>`;
 }

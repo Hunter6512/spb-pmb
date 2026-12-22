@@ -6,7 +6,7 @@ function showMsg(text) {
 function setFormDisabled(disabled) {
   const btn = document.getElementById('registerBtn');
   btn.disabled = disabled;
-  btn.textContent = disabled ? 'Sending…' : 'Send request';
+  btn.textContent = disabled ? t('Sending…') : t('Send request');
 }
 
 async function register(e) {
@@ -18,11 +18,11 @@ async function register(e) {
   const discord = document.getElementById('discord').value.trim();
   const agree   = document.getElementById('agree').checked;
 
-  if (!u || !p || !pc)      return showMsg('Fill in your username and both password fields.');
-  if (!USERNAME_RE.test(u)) return showMsg('Usernames are 3–32 characters: letters, numbers, dot, dash or underscore.');
-  if (p.length < 6)         return showMsg('Use a password of at least 6 characters.');
-  if (p !== pc)             return showMsg('The two passwords are different. Type them again.');
-  if (!agree)               return showMsg('Tick the box to confirm you will follow the community rules.');
+  if (!u || !p || !pc)      return showMsg(t('Fill in your username and both password fields.'));
+  if (!USERNAME_RE.test(u)) return showMsg(t('Usernames are 3–32 characters: letters, numbers, dot, dash or underscore.'));
+  if (p.length < 6)         return showMsg(t('Use a password of at least 6 characters.'));
+  if (p !== pc)             return showMsg(t('The two passwords are different. Type them again.'));
+  if (!agree)               return showMsg(t('Tick the box to confirm you will follow the community rules.'));
 
   showMsg('');
   toggleLoader(true);
@@ -31,7 +31,7 @@ async function register(e) {
   try {
     const { data: available, error: rpcErr } = await sb.rpc('username_available', { p_username: u });
     if (rpcErr) throw rpcErr;
-    if (!available) return showMsg('That username is already taken. Choose another one.');
+    if (!available) return showMsg(t('That username is already taken. Choose another one.'));
 
     const { error } = await sb.auth.signUp({
       email: usernameToEmail(u),
@@ -40,7 +40,7 @@ async function register(e) {
     });
     if (error) {
       return showMsg(/registered|exists/i.test(error.message)
-        ? 'That username is already taken. Choose another one.'
+        ? t('That username is already taken. Choose another one.')
         : error.message);
     }
 
@@ -51,7 +51,7 @@ async function register(e) {
     document.getElementById('successState').hidden = false;
   } catch (err) {
     console.error('[Register Error]', err);
-    showMsg('The server could not be reached. Check your connection and try again.');
+    showMsg(t('The server could not be reached. Check your connection and try again.'));
   } finally {
     toggleLoader(false);
     setFormDisabled(false);

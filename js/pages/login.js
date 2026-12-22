@@ -7,7 +7,7 @@ function showMsg(text) {
 function setLoginDisabled(disabled) {
   const btn = document.getElementById('loginBtn');
   btn.disabled = disabled;
-  btn.textContent = disabled ? 'Logging in…' : 'Log in';
+  btn.textContent = disabled ? t('Logging in…') : t('Log in');
 }
 
 function goToDashboard(profile) {
@@ -17,8 +17,8 @@ function goToDashboard(profile) {
 async function login() {
   const u = document.getElementById('u').value.trim();
   const p = document.getElementById('p').value;
-  if (!u || !p) { showMsg('Enter your username and password.'); return; }
-  if (!USERNAME_RE.test(u)) { showMsg('That username or password is not right.'); return; }
+  if (!u || !p) { showMsg(t('Enter your username and password.')); return; }
+  if (!USERNAME_RE.test(u)) { showMsg(t('That username or password is not right.')); return; }
 
   showMsg('');
   toggleLoader(true);
@@ -27,7 +27,7 @@ async function login() {
   try {
     const { error } = await sb.auth.signInWithPassword({ email: usernameToEmail(u), password: p });
     if (error) {
-      showMsg(error.status === 400 ? 'That username or password is not right.' : error.message);
+      showMsg(error.status === 400 ? t('That username or password is not right.') : error.message);
       return;
     }
 
@@ -35,9 +35,9 @@ async function login() {
     if (!profile || profile.status !== 'approved') {
       await sb.auth.signOut();
       if (profile && profile.status === 'rejected') {
-        showMsg('Your account request was declined. Contact an administrator if you think this is a mistake.');
+        showMsg(t('Your account request was declined. Contact an administrator if you think this is a mistake.'));
       } else {
-        setNotice('msg', 'Your account is waiting for an administrator to approve it. Try again later.', 'info');
+        setNotice('msg', t('Your account is waiting for an administrator to approve it. Try again later.'), 'info');
       }
       return;
     }
@@ -50,7 +50,7 @@ async function login() {
     goToDashboard(profile);
   } catch (e) {
     console.error('[Login Error]', e);
-    showMsg('The server could not be reached. Check your connection and try again.');
+    showMsg(t('The server could not be reached. Check your connection and try again.'));
   } finally {
     toggleLoader(false);
     setLoginDisabled(false);
