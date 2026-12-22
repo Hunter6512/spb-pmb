@@ -133,7 +133,12 @@ async function loadBookings() {
               <textarea class="input input--sm js-note" id="nt-${esc(item.id)}" rows="2" placeholder="Note to the celebrant">${esc(item.admin_note || '')}</textarea>
             </div>
           </td>
-          <td><button class="btn btn--primary btn--sm" type="button" data-action="save-booking" data-id="${esc(item.id)}">Save</button></td>
+          <td>
+            <div class="actions">
+              <button class="btn btn--primary btn--sm" type="button" data-action="save-booking" data-id="${esc(item.id)}">Save</button>
+              <a class="btn btn--ghost btn--sm" href="document.html?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener" aria-label="Open the document for ${esc(item.id)}">Document</a>
+            </div>
+          </td>
         </tr>`;
     }).join('');
   } catch (err) {

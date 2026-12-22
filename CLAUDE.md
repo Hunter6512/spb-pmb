@@ -9,6 +9,7 @@ Static site (GitHub Pages, `main` branch root) + Supabase (Auth, Postgres with R
   - `css/landing.css`: index
   - `css/auth.css`: login and register
   - `css/app.css`: signed-in pages
+  - `css/document.css`: printable booking document (`document.html`), including the A4 print rules
 - No inline `<style>` and no `style=""` attributes.
 - `js/config.js` holds only the Project URL and the publishable key. Never put the service_role/secret key or the DB password anywhere.
 

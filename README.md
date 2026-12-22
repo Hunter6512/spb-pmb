@@ -8,6 +8,7 @@
 | `login.html` / `register.html` | ทุกคน | ล็อกอิน / สมัคร (ต้องรอแอดมินอนุมัติ) |
 | `home.html` | บาทหลวงที่อนุมัติแล้ว | ประกาศ, ปฏิทิน, การจองของฉัน |
 | `register-mass.html` | บาทหลวงที่อนุมัติแล้ว | จองมิสซา + อัปโหลดรูป |
+| `document.html?id=BK-...` | เจ้าของการจอง + แอดมิน | เอกสารการจอง 1 รายการ พิมพ์ / บันทึกเป็น PDF (A4) — เปิดจากปุ่ม **Open** ใน Dashboard หรือ **Document** ใน Admin |
 | `account.html` | ทุกคนที่ล็อกอินแล้ว | เปลี่ยนรูปโปรไฟล์ + เปลี่ยนรหัสผ่านตัวเอง (ต้องใส่รหัสเดิม) — กดชื่อตัวเองที่มุมขวาบน |
 | `admin.html` | แอดมิน | จัดการประกาศ, เปลี่ยนสถานะการจอง, อนุมัติสมาชิก |
 
@@ -19,6 +20,7 @@ css/base.css                  สี ฟอนต์ ปุ่ม ฟอร์�
 css/landing.css               หน้าแรก (index)
 css/auth.css                  หน้า login / register
 css/app.css                   หน้า dashboard / จองมิสซา / admin
+css/document.css              หน้าเอกสารการจอง + รูปแบบตอนพิมพ์ A4
 js/config.js                  ← ใส่ Supabase URL + anon key ที่นี่
 js/app.js                     ตัวช่วยที่ใช้ร่วมกัน (client, auth, escape, ปฏิทิน)
 js/pages/*.js                 สคริปต์ของแต่ละหน้า

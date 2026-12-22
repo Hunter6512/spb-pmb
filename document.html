@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Booking document · St. Peter's Basilica</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/document.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="home.html">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round"><path d="M7 27V17a9 9 0 0 1 18 0v10" stroke-width="2.2"/><path d="M16 4v5M13.5 6h5" stroke-width="1.8"/><path d="M5 27h22" stroke-width="2.2"/></g></svg>
+      <span class="brand__name">St. Peter's Basilica</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Main">
+      <a href="home.html">Dashboard</a>
+      <a href="register-mass.html">Book a Mass</a>
+      <a href="admin.html" data-admin-only hidden>Administration</a>
+      <a href="index.html">Public schedule</a>
+    </nav>
+    <a class="user-chip" href="account.html" title="Your account">
+      <img id="p-img" src="" alt="">
+      <div class="user-chip__text">
+        <div class="user-chip__name" id="p-name"></div>
+        <div class="user-chip__title" id="p-title"></div>
+      </div>
+    </a>
+    <button class="btn btn--on-dark" type="button" onclick="logout()">Log out</button>
+  </div>
+</header>
+
+<main class="page wrap">
+  <div class="page-head doc-tools">
+    <div>
+      <h1>Booking document</h1>
+      <p>To keep a PDF, choose “Save as PDF” as the printer in the print window.</p>
+    </div>
+    <div class="doc-tools__actions">
+      <a class="btn btn--ghost" id="doc-back" href="home.html">Back to dashboard</a>
+      <button class="btn btn--primary" id="doc-print" type="button" disabled>Print or save as PDF</button>
+    </div>
+  </div>
+
+  <div id="doc-msg" class="notice notice--info" role="status">Loading the booking…</div>
+
+  <article class="sheet" id="sheet" hidden>
+    <header class="sheet__head">
+      <div>
+        <p class="sheet__org">St. Peter's Basilica</p>
+        <p class="muted">Priest Mass Booking Portal</p>
+      </div>
+      <dl class="sheet__ref">
+        <div><dt>Booking</dt><dd id="doc-id"></dd></div>
+        <div><dt>Requested</dt><dd id="doc-created"></dd></div>
+      </dl>
+    </header>
+
+    <div class="sheet__title">
+      <h2 id="doc-title"></h2>
+      <span id="doc-status"></span>
+    </div>
+    <p class="sheet__summary" id="doc-summary"></p>
+
+    <section class="sheet__section">
+      <h3>Mass</h3>
+      <dl class="facts" id="doc-mass"></dl>
+    </section>
+
+    <section class="sheet__section">
+      <h3>Ministers at the altar</h3>
+      <dl class="facts" id="doc-ministers"></dl>
+    </section>
+
+    <section class="sheet__section" id="doc-notes-section" hidden>
+      <h3>Notes from the celebrant</h3>
+      <p class="sheet__text" id="doc-notes"></p>
+    </section>
+
+    <section class="sheet__section" id="doc-admin-section" hidden>
+      <h3>Note from the administrators</h3>
+      <p class="sheet__text" id="doc-admin-note"></p>
+    </section>
+
+    <section class="sheet__section" id="doc-photo-section" hidden>
+      <h3>Photo</h3>
+      <img class="sheet__photo" id="doc-photo" alt="Photo sent with the booking">
+    </section>
+
+    <footer class="sheet__foot">
+      <p>Document created <span id="doc-issued"></span>. The current status is always on the portal.</p>
+      <p>A Roblox community portal, not affiliated with the Holy See.</p>
+    </footer>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span class="brand__name">St. Peter's Basilica</span>
+    <span>A Roblox community portal, not affiliated with the Holy See.</span>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/document.js"></script>
+</body>
+</html>

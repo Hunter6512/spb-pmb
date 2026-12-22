@@ -4,7 +4,7 @@ let me = null;
 function renderMyBookings(data) {
   const tbody = document.getElementById('booking-tbody');
   if (!data.length) {
-    tbody.innerHTML = emptyRow(5, 'You have no bookings yet. <a href="register-mass.html">Book your first Mass</a>.');
+    tbody.innerHTML = emptyRow(6, 'You have no bookings yet. <a href="register-mass.html">Book your first Mass</a>.');
     return;
   }
   tbody.innerHTML = data.map(item => `
@@ -14,6 +14,7 @@ function renderMyBookings(data) {
       <td>${esc(item.mass_type || '—')}</td>
       <td>${statusTag(item.status)}</td>
       <td class="muted">${item.admin_note ? esc(item.admin_note) : '—'}</td>
+      <td><a class="btn btn--ghost btn--sm" href="document.html?id=${encodeURIComponent(item.id)}" aria-label="Open the document for ${esc(item.id)}">Open</a></td>
     </tr>`).join('');
 }
 
@@ -33,7 +34,7 @@ async function loadData() {
     console.error(e);
     showAnnouncementsError('announce-list');
     document.getElementById('booking-tbody').innerHTML =
-      emptyRow(5, 'Your bookings could not be loaded. Refresh the page to try again.', true);
+      emptyRow(6, 'Your bookings could not be loaded. Refresh the page to try again.', true);
     initCalendar([], 520);
   }
 }

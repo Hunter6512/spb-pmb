@@ -1,0 +1,52 @@
+/* ═══════════════════════════════════════════════════════════
+   SPB-PMB — document.css  (document.html: on screen and on A4)
+   ═══════════════════════════════════════════════════════════ */
+
+.doc-tools__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+#doc-msg { margin-bottom: 20px; }
+
+.sheet {
+  max-width: 800px; margin-inline: auto; padding: 56px;
+  background: var(--surface); border: 1px solid var(--line);
+}
+.sheet__head {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px;
+  padding-bottom: 20px; border-bottom: 2px solid var(--lamp);
+}
+.sheet__org { font-family: var(--font-display); font-size: var(--t-xl); line-height: 1.2; }
+.sheet__ref { font-size: var(--t-sm); font-variant-numeric: lining-nums tabular-nums; }
+.sheet__ref div { display: flex; gap: 12px; }
+.sheet__ref dt { width: 72px; color: var(--ink-2); }
+.sheet__ref dd { font-weight: 700; }
+
+.sheet__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 32px; }
+.sheet__summary { margin-top: 8px; color: var(--ink-2); }
+
+.sheet__section { margin-top: 28px; }
+.sheet__section h3 { margin-bottom: 8px; break-after: avoid; }
+.facts > div {
+  display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 16px;
+  padding: 8px 0; border-top: 1px solid var(--line); break-inside: avoid;
+}
+.facts dt { color: var(--ink-2); }
+.facts dd { font-weight: 700; overflow-wrap: anywhere; }
+.sheet__text { white-space: pre-line; overflow-wrap: anywhere; }
+.sheet__foot p { max-width: none; }
+.sheet__photo { max-height: 340px; border-radius: var(--r-sm); break-inside: avoid; }
+.sheet__foot { margin-top: 40px; padding-top: 14px; border-top: 1px solid var(--line); font-size: var(--t-xs); color: var(--ink-2); break-inside: avoid; }
+
+@media (max-width: 640px) {
+  .sheet { padding: 24px 20px; }
+  .facts > div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* ─── Paper ─── */
+@page { size: A4; margin: 18mm; }
+@media print {
+  body { background: none; }
+  .topbar, .site-footer, .doc-tools, #doc-msg { display: none; }
+  .page { width: auto; padding: 0; }
+  .sheet { max-width: none; padding: 0; border: 0; }
+  .facts > div { grid-template-columns: 200px minmax(0, 1fr); gap: 16px; }
+  .status { border: 1px solid currentColor; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
