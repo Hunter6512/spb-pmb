@@ -24,6 +24,7 @@
   --st-pending:      #4B3A78;  --st-pending-bg:  #EFEAF8;  /* violet — the season of waiting */
   --st-review:       #8E3550;  --st-review-bg:   #F8E9EE;  /* rose */
   --st-approved:     #24583A;  --st-approved-bg: #E5F1E8;  /* green */
+  --st-cancelled:    #4A4F66;  --st-cancelled-bg:#ECECF1;  /* grey */
   --st-rejected:     #8A2623;  --st-rejected-bg: #F8E7E6;  /* red */
 
   /* type */
@@ -201,6 +202,7 @@ textarea.input--sm { min-height: 34px; }
 .status--pending  { color: var(--st-pending);  background: var(--st-pending-bg); }
 .status--review   { color: var(--st-review);   background: var(--st-review-bg); }
 .status--approved { color: var(--st-approved); background: var(--st-approved-bg); }
+.status--cancelled{ color: var(--st-cancelled); background: var(--st-cancelled-bg); }
 .status--rejected { color: var(--st-rejected); background: var(--st-rejected-bg); }
 
 .tag {

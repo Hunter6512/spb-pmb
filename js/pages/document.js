@@ -4,7 +4,8 @@ const DOC_TEXT = {
   'Pending':   ['Mass booking request',      'This request is waiting for the administrators. It is not a confirmation.'],
   'On Review': ['Mass booking request',      'The administrators are reviewing this request. It is not a confirmation.'],
   'Approved':  ['Mass booking confirmation', 'The administrators have approved this booking.'],
-  'Rejected':  ['Mass booking declined',     'The administrators have declined this request.']
+  'Rejected':  ['Mass booking declined',     'The administrators have declined this request.'],
+  'Cancelled': ['Mass booking cancelled',    'This booking was cancelled. The Mass will not take place.']
 };
 
 function setText(id, text) {

@@ -11,13 +11,15 @@ const STATUS_CLASS = {
   'Pending':   'status--pending',
   'On Review': 'status--review',
   'Approved':  'status--approved',
-  'Rejected':  'status--rejected'
+  'Rejected':  'status--rejected',
+  'Cancelled': 'status--cancelled'
 };
 const STATUS_COLOR = {
   'Pending':   '#4B3A78',
   'On Review': '#8E3550',
   'Approved':  '#24583A',
-  'Rejected':  '#8A2623'
+  'Rejected':  '#8A2623',
+  'Cancelled': '#4A4F66'
 };
 
 /** <span class="status ..."> สำหรับใส่ในตาราง */
@@ -110,7 +112,7 @@ async function getCurrentProfile() {
  * ใช้ต้นหน้าที่ต้องล็อกอิน — ไม่ผ่านจะพาไปหน้า login
  * หมายเหตุ: นี่เป็นแค่ UX; สิทธิ์จริงบังคับด้วย RLS ในฐานข้อมูล
  */
-async function requireAuth({ admin = false } = {}) {
+async function requireAuth({ admin = false, allowTemporaryPassword = false } = {}) {
   let profile = null;
   try { profile = await getCurrentProfile(); } catch (e) { console.error(e); }
 
@@ -119,12 +121,22 @@ async function requireAuth({ admin = false } = {}) {
     window.location.href = 'login.html';
     return null;
   }
+  if (profile.must_change_password && !allowTemporaryPassword) {   // แอดมินเพิ่งรีเซ็ตรหัสให้
+    window.location.href = 'account.html';
+    return null;
+  }
   if (admin && profile.role !== 'admin') {
     alert(t('Only administrators can open this page.'));
     window.location.href = 'home.html';
     return null;
   }
   return profile;
+}
+
+/** ข้อความ error; ถ้าฟังก์ชันยังไม่มีในฐานข้อมูล บอกว่าต้องรันไฟล์ไหน */
+function errorText(err) {
+  if (err && err.code === 'PGRST202') return t('This is not set up on the server yet. An administrator needs to run supabase/003_cancel_and_reset.sql in Supabase.');
+  return (err && err.message) || String(err);
 }
 
 async function logout() {
@@ -188,7 +200,7 @@ function setCalView(view, btn) {
 /** แถวจาก bookings_public → events ของ FullCalendar */
 function toCalendarEvents(rows) {
   return (rows || [])
-    .filter(r => r.scheduled_time)
+    .filter(r => r.scheduled_time && r.status !== 'Cancelled')
     .map(r => ({
       id:              r.id,
       title:           `${t(r.mass_type || 'Mass')} — ${celebrantName(r) || '-'}`,

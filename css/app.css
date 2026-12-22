@@ -35,8 +35,10 @@ a.user-chip:hover, a.user-chip[aria-current="page"] { color: #fff; background: r
 .panel > .table-wrap .records th:first-child, .panel > .table-wrap .records td:first-child { padding-left: var(--pad); }
 .panel > .table-wrap .records th:last-child,  .panel > .table-wrap .records td:last-child  { padding-right: var(--pad); }
 
+#page-msg:not(:empty) { margin: 0 0 24px; }
+
 /* ─── Home: my bookings beside announcements, calendar below ─── */
-.home-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--gap); align-items: start; margin-bottom: var(--gap); }
+.home-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--gap); align-items: start; margin-bottom: var(--gap); }
 
 /* ─── Book a Mass ─── */
 .booking-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--gap); align-items: start; }
@@ -87,6 +89,12 @@ fieldset.ministers { border: 0; padding: 0; margin: 4px 0 18px; }
 .records .controls { display: grid; gap: 6px; min-width: 200px; }
 .records .actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .toggle-active { border: 0; background: none; padding: 0; }
+
+#registrations h2 { font-size: var(--t-xl); margin-bottom: 14px; }
+#registrations .table-wrap + h2 { margin-top: 36px; }
+.temp { margin-bottom: 24px; }
+.temp__row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-block: 8px; }
+.temp code { font-size: var(--t-lg); user-select: all; }
 
 /* ─── Account ─── */
 .account-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; max-width: 1000px; align-items: start; }

@@ -22,7 +22,8 @@ Static site (GitHub Pages, `main` branch root) + Supabase (Auth, Postgres with R
 - `supabase/schema.sql` is the full schema and must stay re-runnable (`if not exists`, `drop policy if exists`, `create or replace`).
 - For a project that already exists, also add a numbered snippet (`supabase/00N_*.sql`) that the owner pastes into the SQL Editor.
 - Real security is RLS plus explicit GRANTs. Client-side checks are UX only.
-- Users cannot UPDATE `profiles`, so they cannot promote themselves. Self-service changes go through narrow `security definer` RPCs that touch only the caller's row, e.g. `set_my_avatar`.
+- Users cannot UPDATE `profiles`, so they cannot promote themselves. Self-service changes go through narrow `security definer` RPCs that touch only the caller's row, e.g. `set_my_avatar`, `cancel_my_booking` (own, upcoming, sets `Cancelled`).
+- `reset_password()` updates `auth.users` directly (no email exists) and refuses administrators; `must_change_password` sends the user to `account.html`.
 - Storage: users write only inside their own `<uid>/` folder (`mass-photos`, `avatars`).
 - Username login maps to `<username lowercase>@spb-pmb.local`.
 
@@ -35,7 +36,7 @@ Static site (GitHub Pages, `main` branch root) + Supabase (Auth, Postgres with R
 
 ## Design: "Vespers"
 - Palette (St. Peter's at dusk): Marble `#F6F5F9`, Tiber Night `#1E2235`, Vespers `#4B3A78`, Lamplight `#D9A441`, Rose `#B4506C`.
-- Status colours: Pending violet, On review rose, Approved green, Rejected red.
+- Status colours: Pending violet, On review rose, Approved green, Rejected red, Cancelled grey.
 - Fonts: Marcellus (headings) + Alegreya Sans (UI).
 - The round-arch motif appears only on the landing "Next Mass" panel and the auth card.
 - No all-caps eyebrows. Keep the footer line "not affiliated with the Holy See".

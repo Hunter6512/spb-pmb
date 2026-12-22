@@ -51,7 +51,7 @@
 
   <div class="tabs" role="tablist" aria-label="Administration">
     <button role="tab" id="tab-bookings" aria-controls="bookings" aria-selected="true" onclick="switchTab('bookings', this)">Bookings</button>
-    <button role="tab" id="tab-registrations" aria-controls="registrations" aria-selected="false" onclick="switchTab('registrations', this)">New members<span class="count" id="pending-count" hidden></span></button>
+    <button role="tab" id="tab-registrations" aria-controls="registrations" aria-selected="false" onclick="switchTab('registrations', this)">Members<span class="count" id="pending-count" hidden></span></button>
     <button role="tab" id="tab-announcements" aria-controls="announcements" aria-selected="false" onclick="switchTab('announcements', this)">Announcements</button>
   </div>
 
@@ -69,8 +69,16 @@
     </div>
   </section>
 
-  <!-- New members -->
+  <!-- Members -->
   <section id="registrations" class="tab-panel" role="tabpanel" aria-labelledby="tab-registrations" hidden>
+    <div class="panel temp" id="temp" hidden>
+      <p id="temp-text"></p>
+      <div class="temp__row"><code id="temp-password"></code>
+        <button class="btn btn--ghost btn--sm" type="button" data-action="copy-temp" id="btn-copy">Copy</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-action="hide-temp">Hide</button></div>
+      <p class="muted">It is shown only once. Send it privately; they must choose a new password when they log in.</p>
+    </div>
+    <h2>Waiting for approval</h2>
     <div class="table-wrap">
       <table class="records">
         <thead>
@@ -78,6 +86,17 @@
         </thead>
         <tbody id="pending-tbody">
           <tr><td colspan="4" class="empty">Loading requests…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h2>Approved members</h2>
+    <div class="table-wrap">
+      <table class="records">
+        <thead>
+          <tr><th>Username</th><th>Discord</th><th>Position</th><th></th></tr>
+        </thead>
+        <tbody id="member-tbody">
+          <tr><td colspan="4" class="empty">Loading…</td></tr>
         </tbody>
       </table>
     </div>

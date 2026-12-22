@@ -136,6 +136,13 @@ async function changePassword(e) {
     const { error } = await sb.auth.updateUser({ password: next });
     if (error) return showMsg(error.message);
 
+    if (me.must_change_password) {
+      const { error: flagErr } = await sb.rpc('password_changed');
+      if (flagErr) throw flagErr;
+      window.location.href = 'home.html';
+      return;
+    }
+
     document.getElementById('passwordForm').reset();
     checkStrength('');
     showMsg(t('Password changed. Use the new one next time you log in.'), 'success');
@@ -149,10 +156,13 @@ async function changePassword(e) {
 }
 
 document.addEventListener('DOMContentLoaded', async () => {
-  me = await requireAuth();
+  me = await requireAuth({ allowTemporaryPassword: true });
   if (!me) return;
   fillUserNav(me);
   document.getElementById('acc-username').textContent = me.username;
   document.getElementById('acc-username-field').value = me.username;
   showAvatar(me.avatar_url);
+  if (me.must_change_password) {
+    setNotice('page-msg', t('An administrator reset your password. Choose a new one to continue; the current password is the temporary one you were given.'), 'info');
+  }
 });

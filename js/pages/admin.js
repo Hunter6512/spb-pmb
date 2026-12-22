@@ -1,13 +1,13 @@
 /* admin.html — แผงควบคุมแอดมิน
    ทุกการแก้ไขถูกตรวจสิทธิ์ซ้ำด้วย RLS (public.is_admin()) ในฐานข้อมูล */
 let me = null;
-const ADMIN_STATUSES = ['Pending', 'On Review', 'Approved', 'Rejected'];
+const ADMIN_STATUSES = ['Pending', 'On Review', 'Approved', 'Rejected', 'Cancelled'];
 
 function switchTab(tab, btn) {
   document.querySelectorAll('.tab-panel').forEach(p => { p.hidden = p.id !== tab; });
   document.querySelectorAll('.tabs [role="tab"]').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
   if (tab === 'bookings')           loadBookings();
-  else if (tab === 'registrations') loadPendingRegistrations();
+  else if (tab === 'registrations') loadMembers();
   else if (tab === 'announcements') loadAnnouncements();
 }
 
@@ -18,7 +18,7 @@ async function withLoader(fn, failText) {
     await fn();
   } catch (err) {
     console.error(err);
-    alert(t(failText) + ': ' + (err.message || err));
+    alert(t(failText) + ': ' + errorText(err));
   } finally {
     toggleLoader(false);
   }
@@ -169,7 +169,63 @@ function deleteBooking(id) {
   }, 'The booking was not deleted');
 }
 
-/* ─── NEW MEMBERS ─── */
+/* ─── MEMBERS ─── */
+function loadMembers() {
+  loadPendingRegistrations();
+  loadApprovedMembers();
+}
+
+async function loadApprovedMembers() {
+  const tbody = document.getElementById('member-tbody');
+  try {
+    const { data, error } = await sb.from('profiles')
+      .select('id, username, discord, title, role')
+      .eq('status', 'approved')
+      .order('username', { ascending: true });
+    if (error) throw error;
+    // ไม่มีวันว่าง: แอดมินที่เปิดหน้านี้อยู่ในรายการเสมอ; รีเซ็ตแอดมินไม่ได้ (ฐานข้อมูลห้าม)
+    tbody.innerHTML = data.map(m => `
+      <tr>
+        <td><strong>${esc(m.username)}</strong></td>
+        <td>${esc(m.discord || '—')}</td>
+        <td>${esc(t(m.title))}</td>
+        <td>${m.role === 'admin' ? `<span class="muted">${esc(t('Administrator'))}</span>`
+          : `<button class="btn btn--ghost btn--sm" type="button" data-action="reset-password" data-id="${esc(m.id)}" data-name="${esc(m.username)}">${esc(t('Reset password'))}</button>`}</td>
+      </tr>`).join('');
+  } catch (err) {
+    console.error(err);
+    tbody.innerHTML = emptyRow(4, t('Members could not be loaded. Refresh the page to try again.'), true);
+  }
+}
+
+function showTemporaryPassword(name, password) {
+  document.getElementById('temp').hidden = !password;
+  document.getElementById('temp-text').textContent = password ? t('Temporary password for {name}:', { name }) : '';
+  document.getElementById('temp-password').textContent = password || '';
+  document.getElementById('btn-copy').textContent = t('Copy');
+}
+
+function resetPassword(id, name) {
+  if (!confirm(t('Reset the password of {name}? Their current password will stop working and they will be logged out.', { name }))) return;
+  showTemporaryPassword();
+  withLoader(async () => {
+    const { data, error } = await sb.rpc('reset_password', { p_user: id });
+    if (error) throw error;
+    showTemporaryPassword(name, data);
+    document.getElementById('temp').scrollIntoView({ block: 'center' });
+  }, 'The password was not reset');
+}
+
+async function copyTemporaryPassword(btn) {
+  try {
+    await navigator.clipboard.writeText(document.getElementById('temp-password').textContent);
+    btn.textContent = t('Copied');
+  } catch (err) {
+    console.error(err);
+    alert(t('It could not be copied. Select the password and copy it yourself.'));
+  }
+}
+
 function setPendingCount(n) {
   const el = document.getElementById('pending-count');
   el.textContent = n;
@@ -212,7 +268,7 @@ function setRegistrationStatus(id, username, status) {
   withLoader(async () => {
     const { error } = await sb.from('profiles').update({ status: status }).eq('id', id);
     if (error) throw error;
-    loadPendingRegistrations();
+    loadMembers();
   }, 'The account was not updated');
 }
 
@@ -226,6 +282,9 @@ document.addEventListener('click', e => {
     case 'toggle-ann':   toggleAnnouncement(id, btn.dataset.active === 'true'); break;
     case 'save-booking': saveBookingStatus(id, btn.closest('tr')); break;
     case 'delete-booking': deleteBooking(id); break;
+    case 'reset-password': resetPassword(id, btn.dataset.name); break;
+    case 'copy-temp':    copyTemporaryPassword(btn); break;
+    case 'hide-temp':    showTemporaryPassword(); break;
     case 'approve':      setRegistrationStatus(id, btn.dataset.name, 'approved'); break;
     case 'reject':       setRegistrationStatus(id, btn.dataset.name, 'rejected'); break;
   }

@@ -114,7 +114,6 @@ const STRINGS = [
   ['Approved Masses', 'มิสซาที่อนุมัติแล้ว', 'Messe approvate', 'Thánh lễ đã duyệt', 'Odobrene mise', 'Misas aprobadas'],
   ['You have no bookings yet.', 'คุณยังไม่มีการจอง', 'Non hai ancora prenotazioni.', 'Bạn chưa đặt Thánh lễ nào.', 'Još nemate rezervacija.', 'Aún no tienes reservas.'],
   ['Book your first Mass', 'จองมิสซาแรกของคุณ', 'Prenota la tua prima Messa', 'Đặt Thánh lễ đầu tiên', 'Rezervirajte svoju prvu misu', 'Reserva tu primera Misa'],
-  ['Open', 'เปิด', 'Apri', 'Mở', 'Otvori', 'Abrir'],
   ['Open the document for {id}', 'เปิดเอกสารของ {id}', 'Apri il documento di {id}', 'Mở văn bản của {id}', 'Otvori dokument za {id}', 'Abrir el documento de {id}'],
 
   // ── จองมิสซา ──
@@ -179,7 +178,6 @@ const STRINGS = [
 
   // ── แอดมิน ──
   ['Review bookings, approve new members and publish announcements.', 'พิจารณาการจอง อนุมัติสมาชิกใหม่ และลงประกาศ', 'Esamina le prenotazioni, approva i nuovi membri e pubblica avvisi.', 'Xét lượt đặt, duyệt thành viên mới và đăng thông báo.', 'Pregledajte rezervacije, odobrite nove članove i objavite obavijesti.', 'Revisa reservas, aprueba nuevos miembros y publica avisos.'],
-  ['New members', 'สมาชิกใหม่', 'Nuovi membri', 'Thành viên mới', 'Novi članovi', 'Nuevos miembros'],
   ['Decision', 'การตัดสิน', 'Decisione', 'Quyết định', 'Odluka', 'Decisión'],
   ['Loading bookings…', 'กำลังโหลดการจอง…', 'Caricamento prenotazioni…', 'Đang tải lượt đặt…', 'Učitavanje rezervacija…', 'Cargando reservas…'],
   ['Username', 'ชื่อผู้ใช้', 'Nome utente', 'Tên người dùng', 'Korisničko ime', 'Usuario'],
@@ -248,6 +246,32 @@ const STRINGS = [
   ['Changing your password…', 'กำลังเปลี่ยนรหัสผ่าน…', 'Modifica della password…', 'Đang đổi mật khẩu…', 'Mijenjanje lozinke…', 'Cambiando tu contraseña…'],
   ['Your current password is not right.', 'รหัสผ่านปัจจุบันไม่ถูกต้อง', 'La password attuale non è corretta.', 'Mật khẩu hiện tại không đúng.', 'Trenutačna lozinka nije točna.', 'Tu contraseña actual no es correcta.'],
   ['Password changed. Use the new one next time you log in.', 'เปลี่ยนรหัสผ่านแล้ว ครั้งหน้าให้ใช้รหัสใหม่', 'Password cambiata. Usa la nuova al prossimo accesso.', 'Đã đổi mật khẩu. Hãy dùng mật khẩu mới ở lần đăng nhập sau.', 'Lozinka je promijenjena. Novu koristite pri sljedećoj prijavi.', 'Contraseña cambiada. Usa la nueva la próxima vez que inicies sesión.'],
+
+  // ── ยกเลิกการจอง / สมาชิก / รีเซ็ตรหัส ──
+  ['Cancelled', 'ยกเลิกแล้ว', 'Annullata', 'Đã hủy', 'Otkazano', 'Cancelada'],
+  ['Cancel', 'ยกเลิก', 'Annulla', 'Hủy', 'Otkaži', 'Cancelar'],
+  ['Cancel booking {id}', 'ยกเลิกการจอง {id}', 'Annulla la prenotazione {id}', 'Hủy lượt đặt {id}', 'Otkaži rezervaciju {id}', 'Cancelar la reserva {id}'],
+  ['Cancel this booking? The administrators will see that you cancelled it. To celebrate after all, you must book again.', 'ยกเลิกการจองนี้ไหม? แอดมินจะเห็นว่าคุณยกเลิก หากเปลี่ยนใจต้องจองใหม่', 'Annullare questa prenotazione? Gli amministratori vedranno che l’hai annullata. Se cambi idea, dovrai prenotare di nuovo.', 'Hủy lượt đặt này? Quản trị viên sẽ thấy bạn đã hủy. Nếu đổi ý, bạn phải đặt lại.', 'Otkazati ovu rezervaciju? Administratori će vidjeti da ste je otkazali. Ako se predomislite, morate ponovno rezervirati.', '¿Cancelar esta reserva? Los administradores verán que la cancelaste. Si cambias de idea, tendrás que reservar de nuevo.'],
+  ['Booking {id} was cancelled.', 'ยกเลิกการจอง {id} แล้ว', 'La prenotazione {id} è stata annullata.', 'Đã hủy lượt đặt {id}.', 'Rezervacija {id} je otkazana.', 'La reserva {id} se canceló.'],
+  ['This booking can no longer be cancelled.', 'การจองนี้ยกเลิกไม่ได้แล้ว', 'Questa prenotazione non può più essere annullata.', 'Không thể hủy lượt đặt này nữa.', 'Ova se rezervacija više ne može otkazati.', 'Esta reserva ya no se puede cancelar.'],
+  ['The booking was not cancelled', 'ยกเลิกการจองไม่สำเร็จ', 'La prenotazione non è stata annullata', 'Chưa hủy được lượt đặt', 'Rezervacija nije otkazana', 'La reserva no se canceló'],
+  ['Mass booking cancelled', 'การจองมิสซาถูกยกเลิก', 'Prenotazione della Messa annullata', 'Đã hủy đặt Thánh lễ', 'Rezervacija mise otkazana', 'Reserva de Misa cancelada'],
+  ['This booking was cancelled. The Mass will not take place.', 'การจองนี้ถูกยกเลิกแล้ว จะไม่มีมิสซานี้', 'La prenotazione è stata annullata. La Messa non avrà luogo.', 'Lượt đặt này đã bị hủy. Thánh lễ sẽ không diễn ra.', 'Rezervacija je otkazana. Misa se neće održati.', 'Esta reserva se canceló. La Misa no se celebrará.'],
+  ['This is not set up on the server yet. An administrator needs to run supabase/003_cancel_and_reset.sql in Supabase.', 'เซิร์ฟเวอร์ยังไม่ได้ตั้งค่าส่วนนี้ แอดมินต้องรัน supabase/003_cancel_and_reset.sql ใน Supabase', 'Questa funzione non è ancora configurata sul server. Un amministratore deve eseguire supabase/003_cancel_and_reset.sql in Supabase.', 'Máy chủ chưa thiết lập chức năng này. Quản trị viên cần chạy supabase/003_cancel_and_reset.sql trong Supabase.', 'Ovo još nije postavljeno na poslužitelju. Administrator mora pokrenuti supabase/003_cancel_and_reset.sql u Supabaseu.', 'Esto aún no está configurado en el servidor. Un administrador debe ejecutar supabase/003_cancel_and_reset.sql en Supabase.'],
+  ['Members', 'สมาชิก', 'Membri', 'Thành viên', 'Članovi', 'Miembros'],
+  ['Waiting for approval', 'รออนุมัติ', 'In attesa di approvazione', 'Đang chờ duyệt', 'Čekaju odobrenje', 'En espera de aprobación'],
+  ['Position', 'ตำแหน่ง', 'Incarico', 'Chức vụ', 'Služba', 'Cargo'],
+  ['Approved members', 'สมาชิกที่อนุมัติแล้ว', 'Membri approvati', 'Thành viên đã duyệt', 'Odobreni članovi', 'Miembros aprobados'],
+  ['Members could not be loaded. Refresh the page to try again.', 'โหลดรายชื่อสมาชิกไม่ได้ รีเฟรชหน้าแล้วลองใหม่', 'Impossibile caricare i membri. Ricarica la pagina per riprovare.', 'Không tải được thành viên. Hãy tải lại trang để thử lại.', 'Članovi se nisu mogli učitati. Osvježite stranicu i pokušajte ponovno.', 'No se pudieron cargar los miembros. Recarga la página para intentarlo de nuevo.'],
+  ['The password was not reset', 'รีเซ็ตรหัสผ่านไม่สำเร็จ', 'La password non è stata reimpostata', 'Chưa đặt lại được mật khẩu', 'Lozinka nije ponovno postavljena', 'La contraseña no se restableció'],
+  ['Copied', 'คัดลอกแล้ว', 'Copiata', 'Đã sao chép', 'Kopirano', 'Copiada'],
+  ['Reset password', 'รีเซ็ตรหัสผ่าน', 'Reimposta password', 'Đặt lại mật khẩu', 'Ponovno postavi lozinku', 'Restablecer contraseña'],
+  ['Reset the password of {name}? Their current password will stop working and they will be logged out.', 'รีเซ็ตรหัสผ่านของ {name} ไหม? รหัสเดิมจะใช้ไม่ได้ และจะถูกออกจากระบบ', 'Reimpostare la password di {name}? Quella attuale non funzionerà più e l’utente verrà disconnesso.', 'Đặt lại mật khẩu của {name}? Mật khẩu hiện tại sẽ không dùng được nữa và họ sẽ bị đăng xuất.', 'Ponovno postaviti lozinku za {name}? Trenutačna više neće vrijediti i korisnik će biti odjavljen.', '¿Restablecer la contraseña de {name}? La actual dejará de funcionar y se cerrará su sesión.'],
+  ['Temporary password for {name}:', 'รหัสชั่วคราวของ {name}:', 'Password temporanea per {name}:', 'Mật khẩu tạm của {name}:', 'Privremena lozinka za {name}:', 'Contraseña temporal de {name}:'],
+  ['It is shown only once. Send it privately; they must choose a new password when they log in.', 'แสดงครั้งเดียว ส่งให้เจ้าตัวทางข้อความส่วนตัว เมื่อล็อกอินแล้วต้องตั้งรหัสใหม่', 'Viene mostrata una sola volta. Inviala in privato; all’accesso dovrà sceglierne una nuova.', 'Chỉ hiển thị một lần. Hãy gửi riêng; họ phải chọn mật khẩu mới khi đăng nhập.', 'Prikazuje se samo jednom. Pošaljite je privatno; pri prijavi korisnik mora odabrati novu.', 'Se muestra una sola vez. Envíala en privado; al iniciar sesión deberá elegir una nueva.'],
+  ['Copy', 'คัดลอก', 'Copia', 'Sao chép', 'Kopiraj', 'Copiar'],
+  ['It could not be copied. Select the password and copy it yourself.', 'คัดลอกไม่ได้ เลือกรหัสแล้วคัดลอกเอง', 'Impossibile copiarla. Selezionala e copiala manualmente.', 'Không sao chép được. Hãy chọn mật khẩu và tự sao chép.', 'Kopiranje nije uspjelo. Označite lozinku i kopirajte je sami.', 'No se pudo copiar. Selecciona la contraseña y cópiala tú.'],
+  ['An administrator reset your password. Choose a new one to continue; the current password is the temporary one you were given.', 'แอดมินรีเซ็ตรหัสผ่านให้คุณแล้ว ตั้งรหัสใหม่ก่อนใช้งานต่อ โดยช่องรหัสผ่านปัจจุบันให้ใส่รหัสชั่วคราวที่ได้รับ', 'Un amministratore ha reimpostato la tua password. Scegline una nuova per continuare; quella attuale è la password temporanea che hai ricevuto.', 'Quản trị viên đã đặt lại mật khẩu của bạn. Hãy chọn mật khẩu mới để tiếp tục; mật khẩu hiện tại là mật khẩu tạm bạn đã nhận.', 'Administrator je ponovno postavio vašu lozinku. Za nastavak odaberite novu; trenutačna je privremena lozinka koju ste dobili.', 'Un administrador restableció tu contraseña. Elige una nueva para continuar; la actual es la temporal que recibiste.'],
 
   // ── ล็อกอิน / สมัคร ──
   ['Logging in…', 'กำลังเข้าสู่ระบบ…', 'Accesso in corso…', 'Đang đăng nhập…', 'Prijava u tijeku…', 'Iniciando sesión…'],
