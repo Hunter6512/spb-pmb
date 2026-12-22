@@ -220,6 +220,41 @@ async function fetchPublicBookings() {
   return data || [];
 }
 
+/* ─── ยกเลิกการจองของตัวเอง (home, register-mass) ─── */
+/** เงื่อนไขเดียวกับ cancel_my_booking() ในฐานข้อมูล */
+function canCancel(b) {
+  return ['Pending', 'On Review', 'Approved'].includes(b.status) && new Date(b.scheduled_time) > new Date();
+}
+
+function cancelButton(b) {
+  return canCancel(b)
+    ? `<button class="btn btn--danger btn--sm" type="button" data-cancel="${esc(b.id)}" aria-label="${esc(t('Cancel booking {id}', { id: b.id }))}">${esc(t('Cancel'))}</button>` : '';
+}
+
+async function cancelBooking(btn, reload) {
+  const id = btn.dataset.cancel;
+  if (!confirm(id + '\n' + t('Cancel this booking? The administrators will see that you cancelled it. To celebrate after all, you must book again.'))) return;
+  btn.disabled = true;
+  setNotice('page-msg', '');
+  try {
+    const { error } = await sb.rpc('cancel_my_booking', { p_id: id });
+    if (error) throw error;
+    setNotice('page-msg', t('Booking {id} was cancelled.', { id }), 'success');
+  } catch (err) {
+    console.error(err);
+    setNotice('page-msg', err.code === 'P0002' ? t('This booking can no longer be cancelled.') : t('The booking was not cancelled') + ': ' + errorText(err));
+  }
+  await reload();   // แสดงสถานะล่าสุด ไม่ว่าจะสำเร็จหรือไม่
+}
+
+/** ปุ่มใน #booking-tbody; ผลลัพธ์แสดงใน #page-msg */
+function enableCancelButtons(reload) {
+  document.getElementById('booking-tbody').addEventListener('click', e => {
+    const btn = e.target.closest('[data-cancel]');
+    if (btn) cancelBooking(btn, reload);
+  });
+}
+
 /** อ่านประกาศ (คนทั่วไปได้เฉพาะ active — กรองด้วย RLS) */
 async function fetchAnnouncements({ activeOnly = true } = {}) {
   let q = sb.from('announcements').select('*')

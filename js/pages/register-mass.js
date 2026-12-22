@@ -6,10 +6,10 @@ function showMsg(text, type = 'error') {
   setNotice('msg', text, type);
 }
 
-function renderBookings(data) {
+function renderBookings(data, myIds) {
   const tbody = document.getElementById('booking-tbody');
   if (!data.length) {
-    tbody.innerHTML = emptyRow(4, t('No Masses have been booked yet.'));
+    tbody.innerHTML = emptyRow(5, t('No Masses have been booked yet.'));
     return;
   }
   tbody.innerHTML = data.slice(0, 8).map(item => `
@@ -18,18 +18,24 @@ function renderBookings(data) {
       <td>${esc(t(item.mass_type || '—'))}</td>
       <td>${esc(celebrantName(item) || '—')}</td>
       <td>${statusTag(item.status)}</td>
+      <td>${myIds.has(item.id) ? cancelButton(item) : ''}</td>
     </tr>`).join('');
 }
 
 async function loadData() {
   try {
-    const data = await fetchPublicBookings();
+    // ตารางสาธารณะไม่มี user_id จึงถามแยกว่ารายการไหนเป็นของเรา
+    const [data, mine] = await Promise.all([
+      fetchPublicBookings(),
+      sb.from('bookings').select('id').eq('user_id', me.id)
+    ]);
+    if (mine.error) throw mine.error;
     initCalendar(toCalendarEvents(data.filter(d => d.status === 'Approved')), 500);
-    renderBookings(data);
+    renderBookings(data, new Set(mine.data.map(b => b.id)));
   } catch (e) {
     console.error(e);
     document.getElementById('booking-tbody').innerHTML =
-      emptyRow(4, t('Bookings could not be loaded. Refresh the page to try again.'), true);
+      emptyRow(5, t('Bookings could not be loaded. Refresh the page to try again.'), true);
     initCalendar([], 500);
   }
 }
@@ -119,5 +125,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   me = await requireAuth();
   if (!me) return;
   fillUserNav(me);
+  enableCancelButtons(loadData);
   loadData();
 });
